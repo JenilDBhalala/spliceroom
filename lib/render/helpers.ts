@@ -44,17 +44,23 @@ let moving: {
   blocks: Map<string, Pick<TextBlock, "look" | "base">>;
   /** Blocks whose template draws their outline itself. */
   outlines: Set<string>;
+  /** Width each resizable block wrapped to, before the user's scale. */
+  wraps: Map<string, number>;
 } | null = null;
 
+/** Box width multiples a template text block can be dragged to. */
+export const WRAP_MIN = 0.25;
+export const WRAP_MAX = 1.6;
+
 export function beginMoves(moves: TextMoves | undefined, looks: TextLooks | undefined, path: SlotPath, prefix: string, frame: Frame) {
-  moving = { moves: moves ?? {}, looks: looks ?? {}, path, prefix, frame, regions: [], blocks: new Map(), outlines: new Set() };
+  moving = { moves: moves ?? {}, looks: looks ?? {}, path, prefix, frame, regions: [], blocks: new Map(), outlines: new Set(), wraps: new Map() };
 }
 
 /**
  * The template's text style for one block, with that block's own look on top. Call before laying the block out.
  * `outlines`: the template strokes this block itself (memes), so `movable` leaves the outline to it.
  */
-export function lookOf(key: string, base: TextStyle, outlines = false): TextStyle {
+export function lookOf(key: string, base: TextStyle, outlines = false): TextStyle & { wrapKey?: string } {
   if (!moving) return base;
   const effect = base.effect ?? (outlines ? "outline" : "none");
   moving.blocks.set(key, {
@@ -63,7 +69,8 @@ export function lookOf(key: string, base: TextStyle, outlines = false): TextStyl
   });
   if (outlines) moving.outlines.add(key);
   const own = moving.looks[`${moving.prefix}.${key}`];
-  return own ? { ...base, ...own } : base;
+  // wrapKey lets fitStyled apply the block's own box width.
+  return { ...base, ...own, wrapKey: key };
 }
 
 /** A fixed-style block's color, or the color the user picked for it. */
@@ -117,7 +124,17 @@ export function movable(ctx: Ctx, key: string, box: Box, draw: () => void): (b: 
   const w = box.w * s + pad * 2;
   const h = box.h * s + pad * 2;
   const block = moving.blocks.get(key) ?? { look: "none", base: { color: "" } };
-  moving.regions.push({ x: cx + dx - w / 2, y: cy + dy - h / 2, w, h, path: moving.path, rotate: m?.r, text: { key: k, ...block, home: { cx: cx / W, cy: cy / H } } });
+  const wrapW = moving.wraps.get(key);
+  moving.regions.push({
+    x: cx + dx - w / 2,
+    y: cy + dy - h / 2,
+    w,
+    h,
+    path: moving.path,
+    rotate: m?.r,
+    text: { key: k, ...block, home: { cx: cx / W, cy: cy / H }, ...(wrapW && { wrap: true }) },
+    ...(wrapW && { wrapW: wrapW * s }),
+  });
   return (b) => ({ x: cx + dx + (b.x - cx) * s, y: cy + dy + (b.y - cy) * s, w: b.w * s, h: b.h * s });
 }
 
@@ -196,7 +213,14 @@ export const accentOf = (brand: Brand, style: TextStyle) => style.accent ?? bran
  * Fits `text` using the template style: its font, caps setting and size multiplier.
  * Cinzel gets letter spacing; call inside ctx.save()/restore() since it sets ctx.letterSpacing.
  */
-export function fitStyled(ctx: Ctx, text: string, style: TextStyle, maxW: number, maxH: number, lh: number, maxS: number, minS = 20) {
+export function fitStyled(ctx: Ctx, text: string, style: TextStyle & { wrapKey?: string }, maxW: number, maxH: number, lh: number, maxS: number, minS = 20) {
+  // The user's box width for this block: narrower wraps onto more lines (with room to grow taller, so the size holds), wider onto fewer.
+  if (moving && style.wrapKey) {
+    const kw = Math.max(WRAP_MIN, Math.min(WRAP_MAX, moving.moves[`${moving.prefix}.${style.wrapKey}`]?.w ?? 1));
+    maxW *= kw;
+    if (kw < 1) maxH /= kw;
+    moving.wraps.set(style.wrapKey, maxW);
+  }
   const base = style.font === "Cinzel" ? Math.round(maxS / 15) : 0;
   const tracking = style.tracking ?? 0;
   const k = style.scale || 1;

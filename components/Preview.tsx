@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Framing, ImageSlot, Region, TextMove, TextMoves } from "@/types/post";
 import { renderSlide } from "@/lib/render";
-import { MIN_ZOOM, imageOf, overflow } from "@/lib/render/helpers";
+import { MIN_ZOOM, WRAP_MAX, WRAP_MIN, imageOf, overflow } from "@/lib/render/helpers";
 import { getIn, loadFileInto, slideLayers, useEditor, useRenderState, useSlides } from "@/lib/store";
 import { useRedrawTick } from "@/lib/useRedrawTick";
 
@@ -36,6 +36,9 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
     /** Text drags track the unsnapped position, so snapping never sticks. */
     raw?: { dx: number; dy: number };
   } | null>(null);
+  // Dragging a side handle of the selected text: changes the width its lines wrap to.
+  const sizer = useRef<{ reg: Region; dir: 1 | -1; start: Pt; rect: DOMRect; wrap0: number; k0: number } | null>(null);
+  const [sizing, setSizing] = useState(false);
   const [grab, setGrab] = useState(false);
   const [dragging, setDragging] = useState(false);
   // Outline of the selected layer or template text block, in layout units.
@@ -199,6 +202,37 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
     }
   };
 
+  const startSizing = (e: React.PointerEvent<HTMLElement>, dir: 1 | -1) => {
+    const reg = selBox;
+    if (!reg?.wrapW || sizer.current || gesture.current) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = canvasRef.current!.getBoundingClientRect();
+    const k0 = reg.text ? (moveOf(reg).w ?? 1) : getIn<{ width: number }>(useEditor.getState(), reg.path).width;
+    sizer.current = { reg, dir, start: toCanvas(e, rect), rect, wrap0: reg.wrapW, k0 };
+    setSizing(true);
+  };
+  const moveSizing = (e: React.PointerEvent<HTMLElement>) => {
+    const z = sizer.current;
+    if (!z) return;
+    const pt = toCanvas(e, z.rect);
+    // Measured along the box's own (possibly turned) width; the box grows on both sides, so twice the pull.
+    const a = ((z.reg.rotate ?? 0) * Math.PI) / 180;
+    const pull = ((pt.x - z.start.x) * Math.cos(a) + (pt.y - z.start.y) * Math.sin(a)) * z.dir;
+    const wrapW = Math.max(40, z.wrap0 + 2 * pull);
+    const { update } = useEditor.getState();
+    if (z.reg.text) {
+      const w = Math.max(WRAP_MIN, Math.min(WRAP_MAX, (z.k0 * wrapW) / z.wrap0));
+      update(z.reg.path, { [z.reg.text.key]: { ...moveOf(z.reg), w: Math.abs(w - 1) < 0.02 ? 1 : w } });
+    } else update(z.reg.path, { width: Math.max(0.1, Math.min(1, wrapW / frameRef.current.W)) });
+  };
+  const endSizing = () => {
+    sizer.current = null;
+    setSizing(false);
+  };
+  // The outline shows the whole box the text wraps in (at least the text itself).
+  const boxW = selBox ? Math.max(selBox.w, selBox.wrapW ?? 0) : 0;
+
   return (
     <div
       className={`${fit ? "preview-fit" : "preview"} relative max-w-full overflow-hidden rounded-md bg-black shadow-[0_18px_50px_rgba(0,0,0,.55)]`}
@@ -301,14 +335,37 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
           aria-hidden
           className="pointer-events-none absolute rounded-sm border-2 border-dashed border-accent shadow-[0_0_0_1px_rgba(0,0,0,.5)]"
           style={{
-            left: `${(selBox.x / W) * 100}%`,
+            left: `${((selBox.x + selBox.w / 2 - boxW / 2) / W) * 100}%`,
             top: `${(selBox.y / H) * 100}%`,
-            width: `${(selBox.w / W) * 100}%`,
+            width: `${(boxW / W) * 100}%`,
             height: `${(selBox.h / H) * 100}%`,
             transform: selBox.rotate ? `rotate(${selBox.rotate}deg)` : undefined,
           }}
-        />
+        >
+          {/* Side handles, like a design app's text box: pull to make the box narrower or wider. */}
+          {!!selBox.wrapW &&
+            (!dragging || sizing) &&
+            ([-1, 1] as const).map((dir) => <SideHandle key={dir} dir={dir} onStart={startSizing} onMove={moveSizing} onEnd={endSizing} />)}
+        </div>
       )}
     </div>
+  );
+}
+
+type PointerFn = (e: React.PointerEvent<HTMLElement>) => void;
+
+/** One side handle of a text box (dir -1 = left, 1 = right), with a finger-sized grab area. */
+function SideHandle({ dir, onStart, onMove, onEnd }: { dir: 1 | -1; onStart: (e: React.PointerEvent<HTMLElement>, dir: 1 | -1) => void; onMove: PointerFn; onEnd: () => void }) {
+  return (
+    <span
+      title="Drag to change the text box width"
+      className={`pointer-events-auto absolute top-1/2 flex h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center ${dir < 0 ? "-left-3.5" : "-right-3.5"}`}
+      onPointerDown={(e) => onStart(e, dir)}
+      onPointerMove={onMove}
+      onPointerUp={onEnd}
+      onPointerCancel={onEnd}
+    >
+      <i className="block h-6 w-2 rounded-full border-2 border-accent bg-white shadow-[0_0_0_1px_rgba(0,0,0,.5)]" />
+    </span>
   );
 }

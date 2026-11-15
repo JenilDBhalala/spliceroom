@@ -46,7 +46,8 @@ export function drawLayers(ctx: Ctx, layers: Layer[], brand: Brand, frame: Frame
     if (l.opacity !== undefined && l.opacity < 1) ctx.globalAlpha = l.opacity;
     const box = l.kind === "text" ? drawText(ctx, l, brand, frame) : drawImage(ctx, l, frame);
     ctx.restore();
-    return { ...box, path: [...path, i], layer: { id: l.id, resize: l.kind === "text" ? "size" : "w" }, rotate: l.rotate };
+    const text = l.kind === "text";
+    return { ...box, path: [...path, i], layer: { id: l.id, resize: text ? "size" : "w" }, rotate: l.rotate, ...(text && { wrapW: l.width * frame.W }) };
   });
 }
 

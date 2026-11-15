@@ -1,6 +1,7 @@
 import type { SlideKind, TextBlock, TextEffect, TextLook, TextLooks, TextMove, TextMoves } from "@/types/post";
 import { toastUndo } from "@/lib/history";
 import { POST_OF } from "@/lib/render";
+import { WRAP_MAX, WRAP_MIN } from "@/lib/render/helpers";
 import { useEditor } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import FontPicker from "@/components/fields/FontPicker";
@@ -109,7 +110,7 @@ export default function SelectedText({ block }: { block: TextBlock }) {
   const move: TextMove = moves?.[block.key] ?? { dx: 0, dy: 0, s: 1 };
   const setLook = (patch: TextLook) => update(["posts", post, "looks"], { [block.key]: { ...look, ...patch } } satisfies TextLooks);
   const setMove = (patch: Partial<TextMove>) => update(["posts", post, "moves"], { [block.key]: { ...move, ...patch } } satisfies TextMoves);
-  const changed = Object.keys(look).length > 0 || move.dx !== 0 || move.dy !== 0 || move.s !== 1 || !!move.r;
+  const changed = Object.keys(look).length > 0 || move.dx !== 0 || move.dy !== 0 || move.s !== 1 || !!move.r || (move.w ?? 1) !== 1;
   const { base, home } = block;
 
   return (
@@ -128,6 +129,17 @@ export default function SelectedText({ block }: { block: TextBlock }) {
       {block.look !== "none" && <EffectFields look={look} base={base} onChange={setLook} />}
       {block.look === "none" && <Note>This part keeps the template&apos;s colors. You can still move, resize, turn and fade it.</Note>}
       <Slider label="Size" value={move.s} min={0.3} max={3} step={0.05} format={(v) => `${Math.round(v * 100)}%`} onChange={(s) => setMove({ s })} />
+      {block.wrap && (
+        <Slider
+          label="Text box width"
+          value={move.w ?? 1}
+          min={WRAP_MIN}
+          max={WRAP_MAX}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(w) => setMove({ w })}
+        />
+      )}
       <Slider label="Opacity" value={look.opacity ?? 1} min={0.1} max={1} step={0.05} format={(v) => `${Math.round(v * 100)}%`} onChange={(opacity) => setLook({ opacity })} />
       <Slider label="Rotate" value={move.r ?? 0} min={-90} max={90} step={1} format={(v) => `${Math.round(v)}°`} onChange={(r) => setMove({ r: Math.abs(r) < 2 ? 0 : r })} />
       <div className="flex flex-wrap gap-1.5">

@@ -557,6 +557,8 @@ export interface Region {
   rotate?: number;
   /** A template's text block: dragging and zooming change `moves[key]` (the object at `path`). */
   text?: TextBlock;
+  /** Width the text wraps to (layout units, centered on the region), for text whose box width can be dragged. */
+  wrapW?: number;
 }
 
 /**
@@ -570,6 +572,8 @@ export interface TextBlock {
   base: { color: string; font?: FontKey; accent?: string | null; caps?: boolean; effect?: TextEffect; effectColor?: string; stroke?: number };
   /** Center of the block where the template puts it, as fractions of the slide (for centering). */
   home: { cx: number; cy: number };
+  /** The block wraps to a width the user can change (`TextMove.w`). */
+  wrap?: boolean;
 }
 
 /** One text block's own look, over the template's. */
@@ -583,6 +587,8 @@ export interface TextMove {
   s: number;
   /** Rotation in degrees. */
   r?: number;
+  /** Text box width as a multiple of the template's (1 = unchanged); narrower boxes wrap onto more lines. */
+  w?: number;
 }
 export type TextMoves = Record<string, TextMove>;
 

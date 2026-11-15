@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormatId } from "@/types/post";
 import { track } from "@/lib/analytics";
 import { renderSlide, slidesFor } from "@/lib/render";
@@ -72,24 +72,64 @@ export default function TemplatePicker({ open, onClose }: { open: boolean; onClo
   );
 }
 
-/** The template's first slide, rendered with the current content and size. */
+/*
+ * Thumbnails draw one per task, after the picker has painted: drawing all of them in one frame
+ * held the picker back for a long moment on phones. Cards on screen go first (see Thumb).
+ */
+const jobs: (() => void)[] = [];
+let pumping = false;
+function pump() {
+  const job = jobs.shift();
+  if (!job) return void (pumping = false);
+  job();
+  setTimeout(pump);
+}
+function queueDraw(job: () => void) {
+  jobs.push(job);
+  if (!pumping) {
+    pumping = true;
+    // A frame first, so the picker shows before any thumbnail is drawn.
+    requestAnimationFrame(() => setTimeout(pump));
+  }
+  return () => {
+    const i = jobs.indexOf(job);
+    if (i >= 0) jobs.splice(i, 1);
+  };
+}
+
+/** The template's first slide, rendered with the current content and size once the card scrolls into view. */
 function Thumb({ id }: { id: FormatId }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [seen, setSeen] = useState(false);
   const state = useRenderState();
   const tick = useRedrawTick();
   const { W, H } = state.frame;
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => {
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setSeen(true);
+        io.disconnect();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen) return;
+    return queueDraw(() => {
       const c = ref.current;
       if (!c || !c.clientWidth) return;
-      const px = Math.round(c.clientWidth * devicePixelRatio);
+      // Thumbnails are small; past 2× the extra pixels only cost time.
+      const px = Math.round(c.clientWidth * Math.min(devicePixelRatio, 2));
       c.width = px;
       c.height = Math.round((px * H) / W);
       renderSlide(c.getContext("2d")!, state, slidesFor(id, state.posts)[0], px / W);
     });
-    return () => cancelAnimationFrame(raf);
-  }, [id, state, tick, W, H]);
+  }, [seen, id, state, tick, W, H]);
 
   return <canvas ref={ref} style={{ aspectRatio: `${W} / ${H}` }} className="block w-full rounded-lg bg-black" />;
 }
