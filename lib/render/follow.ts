@@ -135,9 +135,9 @@ export function follow(ctx: Ctx, { brand, posts, frame }: RenderState): Region[]
   const top = cy0 + chh + 70;
   const maxH = H - 50 - top;
   const maxW = W - 80;
-  const lh = leadOf(style, 1.0);
   ctx.save();
   const st = lookOf("cta", style);
+  const lh = leadOf(st, 1.0);
   const ctaAccent = accentOf(brand, st);
   const fit = fitStyled(ctx, brand.cta, st, maxW * 0.9, maxH, lh, 150, 40);
   const bh = blockH(fit.lines.length, fit.size, lh);

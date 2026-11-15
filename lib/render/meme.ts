@@ -1,7 +1,6 @@
 import type { Brand, Frame, Region, RenderState, TextStyle } from "@/types/post";
 import {
-  type Ctx, type Wrapped, accentOf, archivo, blockH, drawCover, drawLines, fitStyled, leadOf, imageOf, linesBox, lookOf, movable, shadowOff, shadowOn, textBox,
-  tintOf, uploaded,
+  type Ctx, styledLine, type Wrapped, accentOf, blockH, drawCover, drawLines, fitStyled, leadOf, imageOf, linesBox, lookOf, movable, shadowOff, shadowOn, uploaded,
 } from "./helpers";
 
 export function meme(ctx: Ctx, state: RenderState): Region[] {
@@ -13,11 +12,11 @@ function classicMeme(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
   const { W, H } = frame;
   const p = posts.meme;
   drawCover(ctx, imageOf(p.img), p.img, 0, 0, W, H);
-  const lh = leadOf(p.style, 1.02);
   const maxH = H * 0.27;
   if (p.top.trim()) {
     ctx.save();
     const st = lookOf("top", p.style, true);
+    const lh = leadOf(st, 1.02);
     const fit = fitStyled(ctx, p.top, st, W - 80, maxH, lh, 120, 36);
     movable(ctx, "top", linesBox(fit, W / 2, 46, lh), () => drawOutlined(ctx, fit, W / 2, 46, lh, st, accentOf(brand, st)));
     ctx.restore();
@@ -25,6 +24,7 @@ function classicMeme(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
   if (p.bottom.trim()) {
     ctx.save();
     const st = lookOf("bottom", p.style, true);
+    const lh = leadOf(st, 1.02);
     const fit = fitStyled(ctx, p.bottom, st, W - 80, maxH, lh, 120, 36);
     const top = H - 46 - blockH(fit.lines.length, fit.size, lh);
     movable(ctx, "bottom", linesBox(fit, W / 2, top, lh), () => drawOutlined(ctx, fit, W / 2, top, lh, st, accentOf(brand, st)));
@@ -41,11 +41,11 @@ function captionMeme(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
   const p = posts.meme;
   const padX = 60;
   const padY = 54;
-  const lh = leadOf(p.style, 1.22);
   const below = p.captionAt === "bottom";
   const m = PAD[p.pad ?? "none"];
   ctx.save();
   const st = lookOf("caption", p.style);
+  const lh = leadOf(st, 1.22);
   const fit = fitStyled(ctx, p.caption, st, W - padX * 2, H * 0.45, lh, 64, 30);
   const barH = p.caption.trim() ? blockH(fit.lines.length, fit.size, lh) + padY * 2 : 0;
   ctx.fillStyle = barColorOf(p);
@@ -108,13 +108,5 @@ export function watermark(ctx: Ctx, brand: Brand, { W, H }: Frame, corner: "left
   }
   if (!brand.name) return;
   const text = as === "name" ? brand.name : `@${brand.name}`;
-  ctx.font = archivo(600, 28);
-  ctx.textAlign = corner;
-  const color = tintOf("watermark", "rgba(255,255,255,.75)");
-  movable(ctx, "watermark", textBox(ctx, text, x, H - 28, 28), () => {
-    ctx.fillStyle = color;
-    shadowOn(ctx, 8);
-    ctx.fillText(text, x, H - 28);
-    shadowOff(ctx);
-  });
+  styledLine(ctx, "watermark", text, { font: "Archivo", weight: 600, color: "rgba(255,255,255,.75)" }, 28, x, H - 28, corner, 8);
 }

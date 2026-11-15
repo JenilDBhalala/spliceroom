@@ -12,13 +12,15 @@ export interface TypeSettings {
 interface Props extends Partial<TypeSettings> {
   font: FontKey;
   onChange: (patch: Partial<TypeSettings>) => void;
+  /** Own reset (and whether there's anything to reset), when "normal" isn't the starting point. */
+  reset?: { changed: boolean; onReset: () => void };
 }
 
 /** Weight (only for fonts that have more than one), letter spacing and line spacing. */
-export default function TypeControls({ font, weight = null, tracking = 0, leading = 1, onChange }: Props) {
+export default function TypeControls({ font, weight = null, tracking = 0, leading = 1, onChange, reset }: Props) {
   const def = fontDef(font);
   const current = weightOf(def, weight);
-  const changed = weight !== null || tracking !== 0 || leading !== 1;
+  const changed = reset ? reset.changed : weight !== null || tracking !== 0 || leading !== 1;
   return (
     <>
       {def.weights.length > 1 ? (
@@ -65,7 +67,7 @@ export default function TypeControls({ font, weight = null, tracking = 0, leadin
         <button
           type="button"
           className="self-start text-xs font-semibold text-accent underline-offset-2 hover:underline"
-          onClick={() => onChange({ weight: null, tracking: 0, leading: 1 })}
+          onClick={() => (reset ? reset.onReset() : onChange({ weight: null, tracking: 0, leading: 1 }))}
         >
           Reset weight and spacing
         </button>

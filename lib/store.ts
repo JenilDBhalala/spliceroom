@@ -427,6 +427,8 @@ export interface EditorState {
   /** Add text, a photo, or a sticker (an emoji) to the current slide. */
   addLayer: (kind: Layer["kind"] | "sticker", emoji?: string) => void;
   duplicateLayer: (id: string) => void;
+  /** Adds a free text layer copied from a template text block, just below it. */
+  copyTextBlock: (copy: Partial<TextLayer>) => void;
   removeLayer: (id: string) => void;
   /** Move a layer toward the front (+1) or back (-1). */
   restackLayer: (id: string, dir: -1 | 1) => void;
@@ -609,6 +611,12 @@ export const useEditor = create<EditorState>()(
         const copy = { ...layers[i], id: nextId(), x: Math.min(0.95, layers[i].x + 0.04), y: Math.min(0.95, layers[i].y + 0.04) } as Layer;
         setLayers(path, [...layers.slice(0, i + 1), copy, ...layers.slice(i + 1)]);
         set({ layerSel: copy.id });
+      },
+      copyTextBlock: (copy) => {
+        const { path, layers } = slideLayers(get());
+        const layer = textLayer({ ...copy, x: copy.x ?? 0.5, y: Math.min(0.95, (copy.y ?? 0.5) + 0.06) });
+        setLayers(path, [...layers, layer]);
+        set({ layerSel: layer.id, textSel: null, mode: "slide" });
       },
       removeLayer: (id) => {
         const { path, layers } = slideLayers(get());

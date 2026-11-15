@@ -14,9 +14,9 @@ export function compare(ctx: Ctx, { brand, posts, frame }: RenderState): Region[
 
   let bandH = 0;
   if (p.headline.trim()) {
-    const lh = leadOf(p.style, 1.05);
     ctx.save();
     const st = lookOf("headline", p.style);
+    const lh = leadOf(st, 1.05);
     const fit = fitStyled(ctx, p.headline, st, W - 100, H * 0.16, lh, 96, 34);
     bandH = blockH(fit.lines.length, fit.size, lh) + 88;
     movable(ctx, "headline", linesBox(fit, W / 2, 44, lh), () => drawLines(ctx, fit, W / 2, 44, lh, st.color, accentOf(brand, st)));

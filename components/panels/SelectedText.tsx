@@ -8,6 +8,7 @@ import FontPicker from "@/components/fields/FontPicker";
 import Segmented from "@/components/fields/Segmented";
 import Slider from "@/components/fields/Slider";
 import Toggle from "@/components/fields/Toggle";
+import TypeControls from "@/components/fields/TypeControls";
 import { Group, Note } from "./ui";
 
 /** Friendly names for text block keys (digits mark a row: "title2" is row 3's title). */
@@ -106,6 +107,7 @@ export default function SelectedText({ block }: { block: TextBlock }) {
   const theme = useEditor((s) => s.brand.accent);
   const update = useEditor((s) => s.update);
   const setTextSel = useEditor((s) => s.setTextSel);
+  const copyTextBlock = useEditor((s) => s.copyTextBlock);
   const look: TextLook = looks?.[block.key] ?? {};
   const move: TextMove = moves?.[block.key] ?? { dx: 0, dy: 0, s: 1 };
   const setLook = (patch: TextLook) => update(["posts", post, "looks"], { [block.key]: { ...look, ...patch } } satisfies TextLooks);
@@ -118,6 +120,20 @@ export default function SelectedText({ block }: { block: TextBlock }) {
       {block.look === "style" && (
         <>
           <FontPicker label="Font" value={look.font ?? base.font!} onChange={(font) => setLook({ font })} />
+          <TypeControls
+            font={look.font ?? base.font!}
+            weight={look.weight !== undefined ? look.weight : (base.weight ?? null)}
+            tracking={look.tracking ?? base.tracking ?? 0}
+            leading={look.leading ?? base.leading ?? 1}
+            onChange={setLook}
+            reset={{
+              changed: look.weight !== undefined || look.tracking !== undefined || look.leading !== undefined,
+              onReset: () => {
+                const rest = Object.fromEntries(Object.entries(look).filter(([f]) => f !== "weight" && f !== "tracking" && f !== "leading"));
+                update(["posts", post, "looks"], { [block.key]: rest } satisfies TextLooks);
+              },
+            }}
+          />
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
             <ColorField label="Color" value={toHex(look.color ?? base.color)} onChange={(color) => setLook({ color })} />
             <ColorField label="Highlight color" value={toHex(look.accent ?? base.accent ?? theme)} onChange={(accent) => setLook({ accent })} />
@@ -159,6 +175,16 @@ export default function SelectedText({ block }: { block: TextBlock }) {
             }}
           >
             Reset this text
+          </button>
+        )}
+        {block.copy && (
+          <button
+            type="button"
+            className="btn btn-small"
+            title="Adds a copy you can move and edit on its own"
+            onClick={() => copyTextBlock(block.copy!)}
+          >
+            Duplicate
           </button>
         )}
         <button type="button" className="btn btn-small btn-ghost ml-auto" onClick={() => setTextSel(null)}>

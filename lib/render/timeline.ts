@@ -32,8 +32,8 @@ export function timeline(ctx: Ctx, { posts, frame }: RenderState): Region[] {
       const [w, h] = [logo.naturalWidth * sc, logo.naturalHeight * sc];
       movable(ctx, `title${i}`, { x: 225 - w / 2, y: cy - h / 2, w, h }, () => drawContain(ctx, logo, 50 + 175, cy, 350, rh * 0.55));
     } else {
-      const lh = leadOf(style, 1.0);
       const st = lookOf(`title${i}`, style);
+      const lh = leadOf(st, 1.0);
       ctx.save();
       const fit = fitStyled(ctx, r.title, st, 380, rh * 0.55, lh, 64, 20);
       const left = 60;

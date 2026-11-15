@@ -87,7 +87,10 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
       }
       regionsRef.current = renderSlide(ctx, state, slide, pxWidth / W);
       setGrab(regionsRef.current.length > 0);
-      setSelBox(regionsRef.current.find((r) => (r.layer && r.layer.id === layerSel) || (r.text && r.text.key === textSel)) ?? null);
+      const found = regionsRef.current.find((r) => (r.layer && r.layer.id === layerSel) || (r.text && r.text.key === textSel)) ?? null;
+      setSelBox(found);
+      // Keep the selected text's details (where it is now, its words) current for its panel, e.g. for Duplicate after a drag.
+      if (found?.text) useEditor.getState().setTextSel(found.text);
     });
     return () => cancelAnimationFrame(raf);
   }, [state, slide, tick, pxWidth, W, H, layerSel, textSel]);

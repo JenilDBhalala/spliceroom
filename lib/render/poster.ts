@@ -1,7 +1,6 @@
 import type { Region, RenderState } from "@/types/post";
 import {
-  type Ctx, accentOf, archivo, bebas, blockH, drawCover, drawLines, fadeBottom, fitStyled, leadOf, fitText, imageOf, linesBox, lookOf, montserrat,
-  movable, shadowOff, shadowOn, tintOf, toks, uploaded,
+  type Ctx, fixedLook, accentOf, blockH, drawCover, drawLines, fadeBottom, fitStyled, leadOf, imageOf, linesBox, lookOf, movable, shadowOff, shadowOn, uploaded,
 } from "./helpers";
 
 /** Theatrical one-sheet: cast names on top, then tagline, title, date and billing block stacked from the bottom. */
@@ -20,12 +19,12 @@ export function poster(ctx: Ctx, { brand, posts, frame }: RenderState): Region[]
 
   if (p.top.trim()) {
     ctx.save();
-    ctx.letterSpacing = "6px";
-    const fit = fitText(ctx, toks(p.top), bebas, W - 140, 120, 1.05, 54, 26);
-    const color = tintOf("top", "#ffffff");
-    movable(ctx, "top", linesBox(fit, W / 2, 72, 1.05), () => {
+    const tst = fixedLook("top", { font: "Bebas Neue", weight: null, color: "#ffffff", caps: true, tracking: 0.11 });
+    const tlh = leadOf(tst, 1.05);
+    const fit = fitStyled(ctx, p.top, tst, W - 140, 120, tlh, 54, 26);
+    movable(ctx, "top", linesBox(fit, W / 2, 72, tlh), () => {
       shadowOn(ctx, 14);
-      drawLines(ctx, fit, W / 2, 72, 1.05, color, accent);
+      drawLines(ctx, fit, W / 2, 72, tlh, tst.color, accent);
     });
     ctx.restore();
   }
@@ -34,24 +33,23 @@ export function poster(ctx: Ctx, { brand, posts, frame }: RenderState): Region[]
   let y = H - 56;
   if (p.credits.trim()) {
     ctx.save();
-    ctx.letterSpacing = "1px";
-    const lh = 1.0;
-    const fit = fitText(ctx, toks(p.credits), bebas, W - 180, 150, lh, 30, 18);
+    const cst = fixedLook("credits", { font: "Bebas Neue", weight: null, color: "rgba(255,255,255,.6)", caps: true, tracking: 0.03 });
+    const lh = leadOf(cst, 1.0);
+    const fit = fitStyled(ctx, p.credits, cst, W - 180, 150, lh, 30, 18);
     const h = blockH(fit.lines.length, fit.size, lh);
     const top = y - h;
-    const color = tintOf("credits", "rgba(255,255,255,.6)");
-    movable(ctx, "credits", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, color, "rgba(255,255,255,.9)"));
+    movable(ctx, "credits", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, cst.color, "rgba(255,255,255,.9)"));
     y -= h + 44;
     ctx.restore();
   }
   if (p.date.trim()) {
     ctx.save();
-    ctx.letterSpacing = "8px";
-    const fit = fitText(ctx, toks(p.date), (s) => montserrat(800, s), W - 160, 80, 1.15, 36, 20);
-    const h = blockH(fit.lines.length, fit.size, 1.15);
+    const dst = fixedLook("date", { font: "Montserrat", weight: 800, color: accent, caps: true, tracking: 0.22 });
+    const lh = leadOf(dst, 1.15);
+    const fit = fitStyled(ctx, p.date, dst, W - 160, 80, lh, 36, 20);
+    const h = blockH(fit.lines.length, fit.size, lh);
     const top = y - h;
-    const color = tintOf("date", accent);
-    movable(ctx, "date", linesBox(fit, W / 2, top, 1.15), () => drawLines(ctx, fit, W / 2, top, 1.15, color, "#fff"));
+    movable(ctx, "date", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, dst.color, "#fff"));
     y -= h + 40;
     ctx.restore();
   }
@@ -69,8 +67,8 @@ export function poster(ctx: Ctx, { brand, posts, frame }: RenderState): Region[]
     y -= h + 34;
   } else if (p.title.trim()) {
     ctx.save();
-    const lh = leadOf(p.style, 0.92);
     const st = lookOf("title", p.style);
+    const lh = leadOf(st, 0.92);
     const fit = fitStyled(ctx, p.title, st, W - 100, H * 0.22, lh, 240, 60);
     const h = blockH(fit.lines.length, fit.size, lh);
     const top = y - h;
@@ -82,12 +80,14 @@ export function poster(ctx: Ctx, { brand, posts, frame }: RenderState): Region[]
     ctx.restore();
   }
   if (p.tagline.trim()) {
-    const lh = 1.25;
-    const fit = fitText(ctx, toks(p.tagline, false), (s) => archivo(500, s), W - 200, 140, lh, 40, 24);
+    ctx.save();
+    const gst = fixedLook("tagline", { font: "Archivo", weight: 500, color: "rgba(255,255,255,.9)", caps: false });
+    const lh = leadOf(gst, 1.25);
+    const fit = fitStyled(ctx, p.tagline, gst, W - 200, 140, lh, 40, 24);
     const h = blockH(fit.lines.length, fit.size, lh);
     const top = y - h;
-    const color = tintOf("tagline", "rgba(255,255,255,.9)");
-    movable(ctx, "tagline", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, color, accent));
+    movable(ctx, "tagline", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, gst.color, accent));
+    ctx.restore();
   }
   return [{ x: 0, y: 0, w: W, h: H, path: ["posts", "poster", "img"] }];
 }

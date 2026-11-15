@@ -1,4 +1,4 @@
-import type { Brand, Frame, Framing, ImageSlot, PhotoFx, PostSize, Region, SlotPath, TextBlock, TextLook, TextLooks, TextMoves, TextStyle } from "@/types/post";
+import type { Brand, FontKey, Frame, TextLayer, Framing, ImageSlot, PhotoFx, PostSize, Region, SlotPath, TextBlock, TextLook, TextLooks, TextMoves, TextStyle } from "@/types/post";
 import { imageFor } from "@/lib/images";
 import { F, fontFace } from "./fonts";
 import { placeholderImage } from "./placeholder";
@@ -46,6 +46,8 @@ let moving: {
   outlines: Set<string>;
   /** Width each resizable block wrapped to, before the user's scale. */
   wraps: Map<string, number>;
+  /** Each text block's words and look as a free text layer, for duplicating it. */
+  copies: Map<string, Partial<TextLayer>>;
 } | null = null;
 
 /** Box width multiples a template text block can be dragged to. */
@@ -53,7 +55,7 @@ export const WRAP_MIN = 0.25;
 export const WRAP_MAX = 1.6;
 
 export function beginMoves(moves: TextMoves | undefined, looks: TextLooks | undefined, path: SlotPath, prefix: string, frame: Frame) {
-  moving = { moves: moves ?? {}, looks: looks ?? {}, path, prefix, frame, regions: [], blocks: new Map(), outlines: new Set(), wraps: new Map() };
+  moving = { moves: moves ?? {}, looks: looks ?? {}, path, prefix, frame, regions: [], blocks: new Map(), outlines: new Set(), wraps: new Map(), copies: new Map() };
 }
 
 /**
@@ -65,12 +67,62 @@ export function lookOf(key: string, base: TextStyle, outlines = false): TextStyl
   const effect = base.effect ?? (outlines ? "outline" : "none");
   moving.blocks.set(key, {
     look: "style",
-    base: { color: base.color, font: base.font, accent: base.accent, caps: base.caps, effect, effectColor: base.effectColor ?? "#000000", stroke: base.stroke ?? 0.13 },
+    base: {
+      color: base.color,
+      font: base.font,
+      accent: base.accent,
+      caps: base.caps,
+      effect,
+      effectColor: base.effectColor ?? "#000000",
+      stroke: base.stroke ?? 0.13,
+      weight: base.weight,
+      tracking: base.tracking ?? 0,
+      leading: base.leading ?? 1,
+    },
   });
   if (outlines) moving.outlines.add(key);
   const own = moving.looks[`${moving.prefix}.${key}`];
   // wrapKey lets fitStyled apply the block's own box width.
   return { ...base, ...own, wrapKey: key };
+}
+
+/**
+ * A secondary template text (credits, author, story text…) drawn in its own fixed font, made restylable like the main text:
+ * the user can change its font, weight, spacing, color and caps. `tracking` is letter spacing as a fraction of the size.
+ */
+export function fixedLook(key: string, base: { font: FontKey; weight: number | null; color: string; caps: boolean; tracking?: number; accent?: string | null }) {
+  return lookOf(key, { accent: null, scale: 1, tracking: 0, leading: 1, ...base });
+}
+
+/**
+ * One line of template text, such as the page name, that the user can restyle like any other text
+ * (font, weight, spacing, color, caps, effect). Drawn at baseline (x, y) with `align`; `shadow` is a soft shadow's blur.
+ */
+export function styledLine(
+  ctx: Ctx,
+  key: string,
+  text: string,
+  base: { font: FontKey; weight: number | null; color: string; caps?: boolean; tracking?: number },
+  size: number,
+  x: number,
+  y: number,
+  align: CanvasTextAlign,
+  shadow = 0,
+) {
+  ctx.save();
+  const st = fixedLook(key, { caps: false, ...base });
+  setStyled(ctx, st, size);
+  ctx.textAlign = align;
+  const t = st.caps ? text.toUpperCase() : text;
+  const box = textBox(ctx, t, x, y, size);
+  noteCopy(st, text, size, 1.12, (box.w + size) / (moving?.frame.W ?? W));
+  movable(ctx, key, box, () => {
+    if (shadow) shadowOn(ctx, shadow);
+    ctx.fillStyle = st.color;
+    ctx.fillText(t, x, y);
+    shadowOff(ctx);
+  });
+  ctx.restore();
 }
 
 /** A fixed-style block's color, or the color the user picked for it. */
@@ -125,6 +177,21 @@ export function movable(ctx: Ctx, key: string, box: Box, draw: () => void): (b: 
   const h = box.h * s + pad * 2;
   const block = moving.blocks.get(key) ?? { look: "none", base: { color: "" } };
   const wrapW = moving.wraps.get(key);
+  const c = moving.copies.get(key);
+  const copy: Partial<TextLayer> | undefined = c && {
+    ...c,
+    x: (cx + dx) / W,
+    y: (cy + dy) / H,
+    size: Math.round((c.size ?? 60) * s),
+    width: Math.min(1, (c.width ?? 0.9) * s),
+    rotate: m?.r,
+    opacity: opacity < 1 ? opacity : undefined,
+    effect: block.base.effect ?? "none",
+    effectColor: block.base.effectColor ?? "#000000",
+    stroke: block.base.stroke,
+    // The block's own effect, if the user picked one (its font, colors and spacing are already in `c`).
+    ...Object.fromEntries(Object.entries(moving.looks[k] ?? {}).filter(([f]) => f === "effect" || f === "effectColor" || f === "stroke")),
+  };
   moving.regions.push({
     x: cx + dx - w / 2,
     y: cy + dy - h / 2,
@@ -132,7 +199,7 @@ export function movable(ctx: Ctx, key: string, box: Box, draw: () => void): (b: 
     h,
     path: moving.path,
     rotate: m?.r,
-    text: { key: k, ...block, home: { cx: cx / W, cy: cy / H }, ...(wrapW && { wrap: true }) },
+    text: { key: k, ...block, home: { cx: cx / W, cy: cy / H }, ...(wrapW && { wrap: true }), ...(copy && { copy }) },
     ...(wrapW && { wrapW: wrapW * s }),
   });
   return (b) => ({ x: cx + dx + (b.x - cx) * s, y: cy + dy + (b.y - cy) * s, w: b.w * s, h: b.h * s });
@@ -214,13 +281,32 @@ export const accentOf = (brand: Brand, style: TextStyle) => style.accent ?? bran
  * Cinzel gets letter spacing; call inside ctx.save()/restore() since it sets ctx.letterSpacing.
  */
 export function fitStyled(ctx: Ctx, text: string, style: TextStyle & { wrapKey?: string }, maxW: number, maxH: number, lh: number, maxS: number, minS = 20) {
-  // The user's box width for this block: narrower wraps onto more lines (with room to grow taller, so the size holds), wider onto fewer.
-  if (moving && style.wrapKey) {
-    const kw = Math.max(WRAP_MIN, Math.min(WRAP_MAX, moving.moves[`${moving.prefix}.${style.wrapKey}`]?.w ?? 1));
-    maxW *= kw;
-    if (kw < 1) maxH /= kw;
-    moving.wraps.set(style.wrapKey, maxW);
-  }
+  [maxW, maxH] = boxFor(style, maxW, maxH);
+  const res = fitStyledInner(ctx, text, style, maxW, maxH, lh, maxS, minS);
+  noteCopy(style, text, res.size, lh, maxW);
+  return res;
+}
+
+/** Remembers a laid-out block's words and look, so it can be duplicated as a free text layer. */
+export function noteCopy(style: TextStyle & { wrapKey?: string }, text: string, size: number, lh: number, maxW: number, align: TextLayer["align"] = "center") {
+  if (!moving || !style.wrapKey) return;
+  moving.copies.set(style.wrapKey, {
+    text,
+    font: style.font,
+    weight: style.weight,
+    tracking: style.tracking ?? 0,
+    // Free text layers space lines at 1.12× their size.
+    leading: lh / 1.12,
+    color: style.color,
+    accent: style.accent,
+    caps: style.caps,
+    size,
+    width: maxW / moving.frame.W,
+    align,
+  });
+}
+
+function fitStyledInner(ctx: Ctx, text: string, style: TextStyle, maxW: number, maxH: number, lh: number, maxS: number, minS: number) {
   const base = style.font === "Cinzel" ? Math.round(maxS / 15) : 0;
   const tracking = style.tracking ?? 0;
   const k = style.scale || 1;
@@ -230,6 +316,23 @@ export function fitStyled(ctx: Ctx, text: string, style: TextStyle & { wrapKey?:
     return fontFace(style.font, s, style.weight);
   };
   return fitText(ctx, toks(text, style.caps), font, maxW, maxH, lh, Math.round(maxS * k), Math.round(minS * k));
+}
+
+/**
+ * The width and height a block lays out in, with the user's box width for it:
+ * narrower wraps onto more lines (with room to grow taller, so the size holds), wider onto fewer.
+ */
+export function boxFor(style: TextStyle & { wrapKey?: string }, maxW: number, maxH: number): [number, number] {
+  if (!moving || !style.wrapKey) return [maxW, maxH];
+  const kw = Math.max(WRAP_MIN, Math.min(WRAP_MAX, moving.moves[`${moving.prefix}.${style.wrapKey}`]?.w ?? 1));
+  moving.wraps.set(style.wrapKey, maxW * kw);
+  return [maxW * kw, kw < 1 ? maxH / kw : maxH];
+}
+
+/** Sets the style's font and letter spacing at size `s` (call inside ctx.save()/restore()). */
+export function setStyled(ctx: Ctx, style: TextStyle, s: number, prefix = "") {
+  ctx.letterSpacing = `${(style.font === "Cinzel" ? Math.round(s / 15) : 0) + (style.tracking ?? 0) * s}px`;
+  ctx.font = prefix + fontFace(style.font, s, style.weight);
 }
 
 /** A template's line height with the style's line-spacing multiplier applied. */

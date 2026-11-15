@@ -1,7 +1,7 @@
 import type { Brand, Region, RenderState } from "@/types/post";
 import {
-  type Ctx, accentOf, bebas, blockH, drawCover, drawLines, fadeBottom, fitStyled, leadOf, imageOf, linesBox, montserrat, movable, shadowOff,
-  shadowOn, textBox, uploaded, lookOf, tintOf, newsTag, sourceLine, SOURCE_H, TAG_H,
+  type Ctx, styledLine, accentOf, bebas, blockH, drawCover, drawLines, fadeBottom, fitStyled, leadOf, imageOf, linesBox, movable, shadowOff,
+  shadowOn, uploaded, lookOf, tintOf, newsTag, sourceLine, SOURCE_H, TAG_H,
 } from "./helpers";
 
 /** Page logo, or the page name in the accent color, top left. */
@@ -18,15 +18,7 @@ export function brandMark(ctx: Ctx, brand: Brand) {
     return;
   }
   const name = (brand.name || "").toLowerCase();
-  ctx.font = montserrat(900, 64);
-  ctx.textAlign = "left";
-  const color = tintOf("brand", brand.accent);
-  movable(ctx, "brand", textBox(ctx, name, 64, 134, 64), () => {
-    shadowOn(ctx, 18);
-    ctx.fillStyle = color;
-    ctx.fillText(name, 64, 134);
-    shadowOff(ctx);
-  });
+  styledLine(ctx, "brand", name, { font: "Montserrat", weight: 900, color: brand.accent }, 64, 64, 134, "left", 18);
 }
 
 export function hlCover(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
@@ -41,15 +33,16 @@ export function hlCover(ctx: Ctx, { brand, posts, frame }: RenderState): Region[
     const color = tintOf("swipe", "#fff");
     movable(ctx, "swipe", { x: W - 150 - tw, y: 86, w: tw + 84, h: 60 }, () => swipeLeft(ctx, W, color));
   }
-  const lh = leadOf(p.style, 1.1);
   ctx.save();
   const st = lookOf("text", p.style);
+  const lh = leadOf(st, 1.1);
   // Tag above and source below share the headline's space; the whole group stays centered in it.
   const tagH = p.tag?.trim() ? TAG_H : 0;
   const srcH = p.source?.trim() ? SOURCE_H : 0;
   const fit = fitStyled(ctx, p.text, st, W - 150, H * 0.27 - tagH - srcH, lh, 96, 34);
   const textH = blockH(fit.lines.length, fit.size, lh);
-  const groupTop = H * 0.715 + (H * 0.27 - (tagH + textH + srcH)) / 2;
+  // A narrowed box makes the text taller; it grows upward rather than off the bottom.
+  const groupTop = Math.min(H * 0.715 + (H * 0.27 - (tagH + textH + srcH)) / 2, H - 40 - (tagH + textH + srcH));
   const top = groupTop + tagH;
   movable(ctx, "text", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, st.color, accentOf(brand, st)));
   ctx.restore();

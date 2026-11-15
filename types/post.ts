@@ -569,15 +569,30 @@ export interface Region {
 export interface TextBlock {
   key: string;
   look: "style" | "color" | "none";
-  base: { color: string; font?: FontKey; accent?: string | null; caps?: boolean; effect?: TextEffect; effectColor?: string; stroke?: number };
+  base: {
+    color: string;
+    font?: FontKey;
+    accent?: string | null;
+    caps?: boolean;
+    effect?: TextEffect;
+    effectColor?: string;
+    stroke?: number;
+    weight?: number | null;
+    tracking?: number;
+    leading?: number;
+  };
   /** Center of the block where the template puts it, as fractions of the slide (for centering). */
   home: { cx: number; cy: number };
   /** The block wraps to a width the user can change (`TextMove.w`). */
   wrap?: boolean;
+  /** The block as a free text layer, for "Duplicate": same words, look and place. */
+  copy?: Partial<TextLayer>;
 }
 
 /** One text block's own look, over the template's. */
-export type TextLook = Partial<Pick<TextStyle, "font" | "color" | "accent" | "caps" | "effect" | "effectColor" | "stroke">> & { opacity?: number };
+export type TextLook = Partial<Pick<TextStyle, "font" | "color" | "accent" | "caps" | "effect" | "effectColor" | "stroke" | "weight" | "tracking" | "leading">> & {
+  opacity?: number;
+};
 export type TextLooks = Record<string, TextLook>;
 
 /** How far a template's text block was dragged (fractions of the slide) and how much it was resized. */

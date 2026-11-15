@@ -21,9 +21,9 @@ export function listCover(ctx: Ctx, { brand, posts, frame }: RenderState): Regio
   }
   fadeBottom(ctx, frame, top - 260, top);
   const accent = accentOf(brand, p.style);
-  const lh = leadOf(p.style, 1.0);
   ctx.save();
   const st = lookOf("text", p.style);
+  const lh = leadOf(st, 1.0);
   const fit = fitStyled(ctx, p.text, st, W - 110, H * 0.36, lh, 150, 40);
   const bottom = H - 120;
   const bh = blockH(fit.lines.length, fit.size, lh);

@@ -1,7 +1,7 @@
-import type { Region, RenderState, Slide } from "@/types/post";
+import type { Region, RenderState, Slide, TextStyle } from "@/types/post";
 import {
-  brandMark } from "./headline"; import {   type Ctx, type Wrapped, accentOf, anton, archivo, blockH, drawCover, drawLines, fadeBottom, fitStyled,
-  leadOf, fitText, imageOf, linesBox, montserrat, movable, shadowOff, shadowOn, swipeTag, textBox, toks, uploaded, wrap, lookOf, tintOf,
+  brandMark } from "./headline"; import {   type Ctx, styledLine, fixedLook, boxFor, setStyled, noteCopy, type Wrapped, accentOf, anton, blockH, drawCover, drawLines, fadeBottom, fitStyled,
+  leadOf, imageOf, linesBox, montserrat, movable, shadowOff, shadowOn, swipeTag, textBox, toks, uploaded, wrap, lookOf, tintOf,
 } from "./helpers";
 
 export function lessonsCover(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
@@ -27,9 +27,9 @@ export function lessonsCover(ctx: Ctx, { brand, posts, frame }: RenderState): Re
       shadowOff(ctx);
     });
   } else {
-    const lh = leadOf(p.style, 1.0);
     ctx.save();
     const st = lookOf("title", p.style);
+    const lh = leadOf(st, 1.0);
     const fit = fitStyled(ctx, p.title, st, W - 120, H * 0.24, lh, 150, 44);
     const top = (titleTop = titleBottom - blockH(fit.lines.length, fit.size, lh));
     movable(ctx, "title", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, st.color, accentOf(brand, st)));
@@ -38,13 +38,12 @@ export function lessonsCover(ctx: Ctx, { brand, posts, frame }: RenderState): Re
 
   if (p.kicker.trim()) {
     ctx.save();
-    ctx.letterSpacing = "6px";
-    const lh = 1.2;
-    const fit = fitText(ctx, toks(p.kicker), (s) => montserrat(800, s), W - 160, 120, lh, 44, 24);
+    const kst = fixedLook("kicker", { font: "Montserrat", weight: 800, color: accent, caps: true, tracking: 0.14 });
+    const lh = leadOf(kst, 1.2);
+    const fit = fitStyled(ctx, p.kicker, kst, W - 160, 120, lh, 44, 24);
     const kh = blockH(fit.lines.length, fit.size, lh);
     const top = titleTop - 38 - kh;
-    const color = tintOf("kicker", accent);
-    movable(ctx, "kicker", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, color, p.style.color));
+    movable(ctx, "kicker", linesBox(fit, W / 2, top, lh), () => drawLines(ctx, fit, W / 2, top, lh, kst.color, p.style.color));
     ctx.restore();
   }
 
@@ -88,32 +87,26 @@ export function lessonItem(ctx: Ctx, { brand, posts, frame }: RenderState, sl: S
 
   // Lesson title, then the body text in the space left above the footer.
   const footerY = H - 56;
-  const tlh = leadOf(p.style, 1.04);
   ctx.save();
   const tst = lookOf("title", p.style);
+  const tlh = leadOf(tst, 1.04);
   const title = fitStyled(ctx, ls.title, tst, maxW, 180, tlh, 76, 36);
   const titleY = y;
   movable(ctx, "title", linesBox(title, left, titleY, tlh, "left"), () => drawLines(ctx, title, left, titleY, tlh, tst.color, accentOf(brand, tst), "left"));
   ctx.restore();
   y += blockH(title.lines.length, title.size, tlh) + 30;
 
-  const blh = 1.34;
   const paras = (ls.text || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
-  const bodyColor = tintOf("body", "#d9dcd9");
+  const bst = fixedLook("body", { font: "Archivo", weight: 500, color: "#d9dcd9", caps: false });
   const bodyY = y;
-  movable(ctx, "body", { x: left, y: bodyY, w: maxW, h: Math.max(0, footerY - 50 - bodyY) }, () =>
-    drawBody(ctx, paras, left, bodyY, maxW, footerY - 50 - bodyY, blh, bodyColor, accent),
-  );
+  const [bw, bh] = boxFor(bst, maxW, footerY - 50 - bodyY);
+  ctx.save();
+  movable(ctx, "body", { x: left, y: bodyY, w: bw, h: Math.max(0, bh) }, () => drawBody(ctx, paras, left, bodyY, bw, bh, leadOf(bst, 1.34), bst, accent));
+  ctx.restore();
 
   // Footer: page name left, progress right.
   const page = (brand.name || "").toLowerCase();
-  ctx.font = montserrat(900, 30);
-  ctx.textAlign = "left";
-  const pageColor = tintOf("page", accent);
-  movable(ctx, "page", textBox(ctx, page, left, footerY, 30), () => {
-    ctx.fillStyle = pageColor;
-    ctx.fillText(page, left, footerY);
-  });
+  styledLine(ctx, "page", page, { font: "Montserrat", weight: 900, color: accent }, 30, left, footerY, "left");
   const progress = `${String(i + 1).padStart(2, "0")} / ${String(p.lessons.length).padStart(2, "0")}`;
   ctx.font = montserrat(800, 26);
   ctx.textAlign = "right";
@@ -127,22 +120,23 @@ export function lessonItem(ctx: Ctx, { brand, posts, frame }: RenderState, sl: S
 }
 
 /** Paragraphs at the largest size (40 down to 22) that fits maxW × maxH, separated by a gap. */
-function drawBody(ctx: Ctx, paras: string[], left: number, top: number, maxW: number, maxH: number, lh: number, color: string, accent: string) {
+function drawBody(ctx: Ctx, paras: string[], left: number, top: number, maxW: number, maxH: number, lh: number, st: TextStyle, accent: string) {
   if (!paras.length || maxH <= 0) return;
   let fits: Wrapped[] = [];
   let size = 40;
   const gap = () => size * 0.9;
   const totalH = () => fits.reduce((a, f) => a + blockH(f.lines.length, size, lh), 0) + gap() * (fits.length - 1);
   for (; size >= 22; size -= 2) {
-    ctx.font = archivo(500, size);
-    fits = paras.map((pp) => ({ ...wrap(ctx, toks(pp.replace(/\n/g, " "), false), maxW), size }));
+    setStyled(ctx, st, size);
+    fits = paras.map((pp) => ({ ...wrap(ctx, toks(pp.replace(/\n/g, " "), st.caps), maxW), size }));
     if (!fits.some((f) => f.over) && totalH() <= maxH) break;
   }
   size = fits[0].size;
-  ctx.font = archivo(500, size);
+  setStyled(ctx, st, size);
+  noteCopy(st, paras.join("\n\n"), size, lh, maxW, "left");
   let y = top;
   fits.forEach((f) => {
-    drawLines(ctx, f, left, y, lh, color, accent, "left");
+    drawLines(ctx, f, left, y, lh, st.color, accent, "left");
     y += blockH(f.lines.length, size, lh) + gap();
   });
 }

@@ -1,6 +1,6 @@
 import type { Brand, Frame, ImageSlot, Region, RenderState, Slide, TextStyle } from "@/types/post";
 import {
-  type Ctx, type Wrapped, accentOf, blockH, drawCover, drawLines, fadeBottom, fontFace, imageOf, montserrat, movable, shadowOff, shadowOn,
+  type Ctx, fixedLook, boxFor, setStyled, noteCopy, type Wrapped, accentOf, blockH, drawCover, drawLines, fadeBottom, fontFace, imageOf, montserrat, movable, shadowOff, shadowOn,
   toks, wrap, lookOf, tintOf, newsTag, sourceLine, SOURCE_H, TAG_H, fitStyled, leadOf, linesBox, rrect, shadeLight,
 } from "./helpers";
 
@@ -199,7 +199,7 @@ export function newsStory(ctx: Ctx, { brand, posts, frame }: RenderState, sl: Sl
   const path = ["posts", "news", "stories", i, "img"];
   let photo: Box;
   let text: Box;
-  let color = tintOf("text", "#ffffff");
+  let ink = "#ffffff";
   let em = accent;
   if (design === "band") {
     photo = { x: 0, y: 0, w: W, h: H * 0.62 };
@@ -207,8 +207,8 @@ export function newsStory(ctx: Ctx, { brand, posts, frame }: RenderState, sl: Sl
     ctx.fillStyle = accent;
     ctx.fillRect(0, 0, W, H);
     drawCover(ctx, imageOf(st.img), st.img, photo.x, photo.y, photo.w, photo.h);
-    color = tintOf("text", inkOn(accent));
-    em = color;
+    ink = inkOn(accent);
+    em = "";
   } else if (design === "frame") {
     photo = { x: 54, y: 54, w: W - 108, h: H * 0.6 };
     text = { x: 65, y: photo.y + photo.h + 36, w: W - 130, h: H - photo.y - photo.h - 76 };
@@ -226,32 +226,38 @@ export function newsStory(ctx: Ctx, { brand, posts, frame }: RenderState, sl: Sl
   // Every slide but the last asks for a swipe; the follow card, when on, comes after the last story.
   const more = p.swipe && (i < p.stories.length - 1 || p.follow);
   if (more) text.h = Math.min(text.h, H - SWIPE_H - 40 - text.y);
-  storyText(ctx, st.text, text, color, em);
-  if (more) swipeCue(ctx, frame, design === "band" ? color : accent);
+  const sst = fixedLook("text", { font: "Montserrat", weight: 800, color: ink, caps: true });
+  storyText(ctx, st.text, text, sst, em || sst.color);
+  if (more) swipeCue(ctx, frame, design === "band" ? sst.color : accent);
   // "2/4": where this slide sits in the carousel, in the theme color.
   slideBadge(ctx, `${i + 2}/${p.stories.length + 1}`, accent, design === "frame" ? photo.x + 26 : 40, design === "frame" ? photo.y + 26 : 40);
   return [{ ...photo, path }];
 }
 
 /** Story paragraphs, as large as fits the box, centered in it. */
-function storyText(ctx: Ctx, raw: string, box: Box, color: string, em: string) {
+function storyText(ctx: Ctx, raw: string, area: Box, st: TextStyle, em: string) {
+  // The user's box width for the story text, centered in the area.
+  const [bw] = boxFor(st, area.w, area.h);
+  const box = { ...area, x: area.x + (area.w - bw) / 2, w: bw };
+  ctx.save();
   const paras = (raw || "")
     .split(/\n\s*\n/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const lh = 1.13;
+  const lh = leadOf(st, 1.13);
   let fits: Wrapped[] = [];
   let size: number;
   const totalH = () => fits.reduce((a, f) => a + blockH(f.lines.length, size, lh), 0) + size * 0.95 * (fits.length - 1);
   for (size = 56; size >= 22; size -= 2) {
-    ctx.font = montserrat(800, size);
+    setStyled(ctx, st, size);
     fits = paras.map((pp) => {
-      const r = wrap(ctx, toks(pp.replace(/\n/g, " ")), box.w);
+      const r = wrap(ctx, toks(pp.replace(/\n/g, " "), st.caps), box.w);
       r.size = size;
       return r;
     });
     if (!fits.some((f) => f.over) && totalH() <= box.h) break;
   }
+  noteCopy(st, raw, size, lh, box.w);
   // Like the reference, an overflowing text ends the loop one step below the minimum.
   const y0 = box.y + (box.h - totalH()) / 2;
   const bodyW = Math.max(0, ...fits.flatMap((f) => f.lines.map((L) => L.w)));
@@ -259,10 +265,11 @@ function storyText(ctx: Ctx, raw: string, box: Box, color: string, em: string) {
   movable(ctx, "text", { x: cx - bodyW / 2, y: y0, w: bodyW, h: totalH() + size * 0.22 }, () => {
     let y = y0;
     fits.forEach((f) => {
-      drawLines(ctx, f, cx, y, lh, color, em);
+      drawLines(ctx, f, cx, y, lh, st.color, em);
       y += blockH(f.lines.length, size, lh) + size * 0.95;
     });
   });
+  ctx.restore();
 }
 
 /** A small theme-color pill with the slide number, top left. */

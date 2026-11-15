@@ -1,8 +1,7 @@
 import type { Region, RenderState } from "@/types/post";
 import {
-  type Ctx, accentOf, archivo, blockH, drawCover, drawLines, fitStyled, leadOf, fitText, imageOf, linesBox, lookOf, montserrat, movable, playfair,
-  textBox, tintOf, toks,
-} from "./helpers";
+  type Ctx, fixedLook, setStyled, accentOf, archivo, blockH, drawCover, drawLines, fitStyled, leadOf, imageOf, linesBox, lookOf, movable, playfair,
+  textBox, tintOf, } from "./helpers";
 
 /** Big quote with author and source, on a darkened photo or a solid color. */
 export function quote(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
@@ -26,8 +25,8 @@ export function quote(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] 
   }
 
   // Measure everything first, then center the whole block vertically.
-  const lh = leadOf(p.style, 1.18);
   const st = lookOf("quote", p.style);
+  const lh = leadOf(st, 1.18);
   ctx.save();
   const text = fitStyled(ctx, p.quote, st, W - 160, H * 0.5, lh, 84, 32);
   ctx.restore();
@@ -37,12 +36,13 @@ export function quote(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] 
   const tx = left ? 80 : W / 2;
   const al = left ? "left" : "center";
   const markH = p.mark === false ? 0 : 120;
-  const author = p.author.trim() ? `— ${p.author.trim().toUpperCase()}` : "";
+  const author = p.author.trim() ? `— ${p.author.trim()}` : "";
+  const ast = fixedLook("author", { font: "Montserrat", weight: 800, color: accent, caps: true, tracking: 0.12 });
+  const alh = leadOf(ast, 1);
   ctx.save();
-  ctx.letterSpacing = "4px";
-  const authorFit = author ? fitText(ctx, toks(author), (s) => montserrat(800, s), W - 160, 50, 1, 34, 20) : null;
+  const authorFit = author ? fitStyled(ctx, author, ast, W - 160, 50, alh, 34, 20) : null;
   ctx.restore();
-  const authorH = authorFit ? authorFit.size * 0.74 : 0;
+  const authorH = authorFit ? blockH(authorFit.lines.length, authorFit.size, alh) : 0;
   const sourceH = p.source.trim() ? 18 + 30 * 0.74 : 0;
   const total = (markH ? markH + 34 : 0) + textH + (authorH ? 56 + authorH : 0) + sourceH;
   let y = Math.max(60, (H - total) / 2);
@@ -70,11 +70,9 @@ export function quote(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] 
   if (authorFit) {
     y += 56;
     ctx.save();
-    ctx.letterSpacing = "4px";
-    ctx.font = montserrat(800, authorFit.size);
+    setStyled(ctx, ast, authorFit.size);
     const authorY = y;
-    const color = tintOf("author", accent);
-    movable(ctx, "author", linesBox(authorFit, tx, authorY, 1, al), () => drawLines(ctx, authorFit, tx, authorY, 1, color, color, al));
+    movable(ctx, "author", linesBox(authorFit, tx, authorY, alh, al), () => drawLines(ctx, authorFit, tx, authorY, alh, ast.color, ast.color, al));
     ctx.restore();
     y += authorH;
   }
