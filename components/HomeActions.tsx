@@ -8,13 +8,18 @@ import { templateInfo, TEMPLATES } from "@/lib/templates";
 
 /**
  * The home page's main buttons. Someone with work in progress gets "Continue your …" first;
- * the installed app skips the home page and opens the editor.
+ * launching the installed app skips the home page and opens the editor.
  */
 export default function HomeActions() {
   const [draft, setDraft] = useState<FormatId | null>(null);
 
   useEffect(() => {
-    if (matchMedia("(display-mode: standalone)").matches) return location.replace("/create");
+    // Launching the installed app opens the editor (apps installed before it moved still start here).
+    // Coming from inside the app, like the editor's logo, shows this page as usual.
+    // (The page the browser first loaded; tapping the logo in the editor moves here without a new load.)
+    const first = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.name ?? location.href;
+    const launched = new URL(first).pathname === "/" && !document.referrer.startsWith(location.origin);
+    if (launched && matchMedia("(display-mode: standalone)").matches) return location.replace("/create");
     idbGet<{ state?: { fmt?: FormatId } }>(DRAFT_KEY)
       .then((saved) => {
         const fmt = saved?.state?.fmt;

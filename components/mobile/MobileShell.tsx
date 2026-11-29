@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Brand } from "@/types/post";
 import { track } from "@/lib/analytics";
@@ -16,7 +17,7 @@ import Preview from "@/components/Preview";
 import { SlideFields, useStyleTarget } from "@/components/SlidePanel";
 import SlideStrip from "@/components/SlideStrip";
 import TemplatePicker from "@/components/TemplatePicker";
-import { useDownload } from "@/components/TopBar";
+import { useSave } from "@/components/SaveMenu";
 import UndoButtons from "@/components/UndoButtons";
 import BottomSheet, { type SheetSnap } from "./BottomSheet";
 
@@ -40,7 +41,7 @@ export default function MobileShell() {
   const setMode = useEditor((s) => s.setMode);
   const { slides } = useSlides();
   const style = useStyleTarget();
-  const { busy, download } = useDownload();
+  const { busy, save, menu } = useSave();
   const install = useInstallPrompt();
   const consentAnswered = useConsentAnswered();
 
@@ -68,7 +69,9 @@ export default function MobileShell() {
   return (
     <div className="app-chrome fixed inset-0 flex flex-col bg-bg">
       <header className="flex flex-none items-center gap-2 border-b border-line px-[max(12px,env(safe-area-inset-left,0px))] pt-[max(10px,env(safe-area-inset-top,0px))] pb-2.5">
-        <LogoMark className="size-8 flex-none" id="m-logo" />
+        <Link href="/" aria-label="Spliceroom home" className="flex-none">
+          <LogoMark className="size-8" id="m-logo" />
+        </Link>
         <h1 className="sr-only">Spliceroom meme, poster and Instagram post maker</h1>
         <button
           type="button"
@@ -88,7 +91,7 @@ export default function MobileShell() {
           </button>
         )}
         <UndoButtons compact />
-        <button type="button" className="btn btn-primary min-h-11 gap-1.5 px-3.5" disabled={busy} onClick={download} aria-label="Save post to your device">
+        <button type="button" className="btn btn-primary min-h-11 gap-1.5 px-3.5" disabled={busy} onClick={save} aria-label="Save post to your device">
           <DownloadIcon />
           {busy ? "…" : "Save"}
         </button>
@@ -171,6 +174,7 @@ export default function MobileShell() {
       </nav>
 
       <TemplatePicker open={picking} onClose={() => setPicking(false)} />
+      {menu}
     </div>
   );
 }

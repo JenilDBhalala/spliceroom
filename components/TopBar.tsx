@@ -1,62 +1,15 @@
 import { useState } from "react";
+import Link from "next/link";
 import { track } from "@/lib/analytics";
-import { saveCurrent } from "@/lib/drafts";
-import { canShareFiles, copySlide, downloadFiles, postFiles } from "@/lib/export";
+import { copySlide } from "@/lib/export";
 import { opensPicker, renderStateOf, useEditor, useSlides } from "@/lib/store";
 import { templateInfo } from "@/lib/templates";
 import LogoMark from "./LogoMark";
 import NewsButton from "./NewsButton";
+import { useSave } from "./SaveMenu";
 import SizePicker from "./SizePicker";
 import TemplatePicker from "./TemplatePicker";
 import UndoButtons from "./UndoButtons";
-
-/** Opens the share sheet; says how it ended. */
-async function share(files: File[]): Promise<"done" | "cancelled" | "blocked" | "failed"> {
-  try {
-    await navigator.share({ files });
-    return "done";
-  } catch (e) {
-    const name = (e as Error).name;
-    return name === "AbortError" ? "cancelled" : name === "NotAllowedError" ? "blocked" : "failed";
-  }
-}
-
-/**
- * Save the current post (`busy` while it renders). Phones get the share sheet, which offers
- * "Save Image" to the photo library and Instagram itself; elsewhere it downloads (a carousel as a zip).
- */
-export function useDownload() {
-  const [busy, setBusy] = useState(false);
-  const download = async () => {
-    setBusy(true);
-    const s = useEditor.getState();
-    try {
-      const { files, base } = await postFiles(renderStateOf(s), s.fmt);
-      // Keep a copy under My posts (in the background: the share sheet needs this tap).
-      void saveCurrent();
-      const info = { template: s.fmt, size: s.size, scale: s.brand.exportScale, format: s.brand.exportFormat ?? "png", slides: files.length };
-      const saveAsFile = async () => {
-        await downloadFiles(files, base);
-        s.showToast(files.length > 1 ? `Saved ${files.length} slides as a .zip. Check your downloads.` : "Saved! Check your downloads.");
-        track("download", { ...info, via: "file" });
-      };
-      if (!canShareFiles(files)) return await saveAsFile();
-      const shared = async () => {
-        const r = await share(files);
-        if (r === "done") track("download", { ...info, via: "share" });
-        if (r === "failed") await saveAsFile();
-        return r;
-      };
-      // Rendering can take long enough that the browser no longer counts the tap; then one more tap opens the sheet.
-      if ((await shared()) === "blocked") s.showToast("Your post is ready.", { label: "Save", run: () => void shared() });
-    } catch {
-      s.showToast("Could not save the file. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, download };
-}
 
 /** Copies the selected slide as an image, to paste into a chat, a post or a doc. Hidden where the browser can't. */
 function CopyButton() {
@@ -81,7 +34,7 @@ function CopyButton() {
 
 /** Tablet and desktop top bar (phones use the app shell's own bar). */
 export default function TopBar() {
-  const { busy, download } = useDownload();
+  const { busy, save, menu } = useSave();
   const [picking, setPicking] = useState(opensPicker);
   const fmt = useEditor((s) => s.fmt);
   const mode = useEditor((s) => s.mode);
@@ -90,9 +43,11 @@ export default function TopBar() {
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-line bg-bg pt-[max(12px,env(safe-area-inset-top,0px))] pr-[max(16px,env(safe-area-inset-right,0px))] pb-3 pl-[max(16px,env(safe-area-inset-left,0px))] md:flex-nowrap md:gap-x-4">
       <h1 className="m-0 flex items-center gap-2 font-display text-[26px] font-normal leading-none tracking-[.03em] uppercase md:text-[30px]">
-        <LogoMark className="size-6 md:size-7" id="bar-logo" />
-        Spliceroom
-        <span className="sr-only"> meme, poster and Instagram post maker</span>
+        <Link href="/" className="flex items-center gap-2" title="Home">
+          <LogoMark className="size-6 md:size-7" id="bar-logo" />
+          Spliceroom
+          <span className="sr-only"> meme, poster and Instagram post maker</span>
+        </Link>
       </h1>
 
       <div className="order-last flex w-full min-w-0 items-center gap-2 md:order-none md:w-auto md:flex-1">
@@ -128,7 +83,7 @@ export default function TopBar() {
             <span className="hidden lg:inline">My </span>page
           </span>
         </button>
-        <button type="button" className="btn btn-primary min-h-11" disabled={busy} onClick={download}>
+        <button type="button" className="btn btn-primary min-h-11" disabled={busy} onClick={save}>
           {busy ? (
             "Preparing…"
           ) : (
@@ -140,6 +95,7 @@ export default function TopBar() {
       </div>
 
       <TemplatePicker open={picking} onClose={() => setPicking(false)} />
+      {menu}
     </header>
   );
 }
