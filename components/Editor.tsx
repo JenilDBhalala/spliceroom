@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { canvasFamilies } from "@/app/fonts";
-import { onUndoKey } from "@/lib/history";
+import { MOD_KEY, onUndoKey } from "@/lib/history";
 import { notifyRedraw } from "@/lib/images";
 import { fontFaces, setFontFamilies } from "@/lib/render/fonts";
 import { resetPlaceholders } from "@/lib/render/placeholder";
@@ -82,8 +82,8 @@ export default function Editor({ onReady }: { onReady?: () => void }) {
           <Preview />
           <p className="text-center text-[12.5px] text-muted">
             {fmt === "custom"
-              ? "Click text or a photo on the post to select it. Drag to move it, scroll on it to resize. Ctrl+Z undoes."
-              : "Drag text or a photo on the post to move it, scroll on it to resize or zoom. Ctrl+Z undoes."}
+              ? `Click text or a photo on the post to select it. Drag to move it, scroll on it to resize. ${MOD_KEY}Z undoes.`
+              : `Drag text or a photo on the post to move it, scroll on it to resize or zoom. ${MOD_KEY}Z undoes.`}
           </p>
           <SlideStrip />
         </section>

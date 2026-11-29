@@ -60,6 +60,9 @@ if (typeof window !== "undefined") {
 /** Tell the user what just happened, with a button to take it back. */
 export const toastUndo = (msg: string) => useEditor.getState().showToast(msg, { label: "Undo", run: undo });
 
+/** The undo shortcut as this keyboard writes it: ⌘ on Apple devices, Ctrl elsewhere. */
+export const MOD_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl+";
+
 /** Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y), except inside text boxes, which have their own undo. */
 export function onUndoKey(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null;
