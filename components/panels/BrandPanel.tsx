@@ -2,6 +2,7 @@ import type { Brand } from "@/types/post";
 import { useEditor } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import ImageSlot from "@/components/fields/ImageSlot";
+import Segmented from "@/components/fields/Segmented";
 import SelectField from "@/components/fields/SelectField";
 import TextField from "@/components/fields/TextField";
 import Toggle from "@/components/fields/Toggle";
@@ -11,6 +12,10 @@ import { Group, Note, PanelHeader, Row } from "./ui";
 const EXPORT_SIZES = [
   [2, "Sharper (2× size)"],
   [1, "Instagram size (1080 wide)"],
+] as const;
+export const FILE_TYPES = [
+  ["png", "PNG (best quality)"],
+  ["jpg", "JPG (smaller file)"],
 ] as const;
 
 /** `onDone` overrides the Done button (the phone layout closes its sheet instead). */
@@ -24,7 +29,7 @@ export default function BrandPanel({ onDone }: { onDone?: () => void }) {
   );
   return (
     <>
-      <PanelHeader title="Your profile">
+      <PanelHeader title="My page">
         <button type="button" className="btn btn-small btn-primary" onClick={() => (onDone ? onDone() : setMode("slide"))}>
           Done
         </button>
@@ -35,7 +40,7 @@ export default function BrandPanel({ onDone }: { onDone?: () => void }) {
         <ImageSlot label="Logo image" path={["brand", "logo"]} contain empty="Optional transparent PNG. Replaces the page name." />
         <ColorField label="Theme color" value={brand.accent} onChange={(accent) => set({ accent })} />
       </Group>
-      <Group title="Follow card profile">
+      <Group title="Follow card">
         <ImageSlot label="Profile picture" path={["brand", "avatar"]} empty="Optional. Without one, your logo or page name is used." />
         {text("Display name", "display")}
         <Toggle label="Blue tick" checked={brand.verified} onChange={(verified) => set({ verified })} />
@@ -54,6 +59,7 @@ export default function BrandPanel({ onDone }: { onDone?: () => void }) {
           options={EXPORT_SIZES}
           onChange={(exportScale) => set({ exportScale })}
         />
+        <Segmented<NonNullable<Brand["exportFormat"]>> label="File type" value={brand.exportFormat ?? "png"} options={FILE_TYPES} onChange={(exportFormat) => set({ exportFormat })} />
         <Note>The post shape (4:5, 1:1, 9:16) is set at the top. The sharper size stays crisp when zoomed in; Instagram scales it down on upload.</Note>
       </Group>
       <LegalLinks />

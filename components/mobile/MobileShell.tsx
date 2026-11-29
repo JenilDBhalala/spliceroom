@@ -2,14 +2,14 @@ import { useState, type ReactNode } from "react";
 import type { Brand } from "@/types/post";
 import { track } from "@/lib/analytics";
 import { useConsentAnswered } from "@/lib/useConsentAnswered";
-import { isFirstVisit, useEditor, useSlides } from "@/lib/store";
+import { isFirstVisit, opensPicker, useEditor, useSlides } from "@/lib/store";
 import { SIZE_OPTIONS, templateInfo } from "@/lib/templates";
 import { useInstallPrompt } from "@/lib/useInstallPrompt";
 import Segmented from "@/components/fields/Segmented";
 import LogoMark from "@/components/LogoMark";
 import { SparkIcon } from "@/components/NewsButton";
 import NewsFinder from "@/components/NewsFinder";
-import BrandPanel from "@/components/panels/BrandPanel";
+import BrandPanel, { FILE_TYPES } from "@/components/panels/BrandPanel";
 import StyleSection from "@/components/panels/StyleSection";
 import { Note } from "@/components/panels/ui";
 import Preview from "@/components/Preview";
@@ -32,7 +32,7 @@ export default function MobileShell() {
   const [openTab, setOpenTab] = useState<Tab | null>(null);
   const [snap, setSnap] = useState<SheetSnap>("half");
   // First visit: start by asking what to make, then point at the Edit tab once.
-  const [picking, setPicking] = useState(isFirstVisit);
+  const [picking, setPicking] = useState(opensPicker);
   const [coach, setCoach] = useState(isFirstVisit);
   const [finding, setFinding] = useState(false);
   const fmt = useEditor((s) => s.fmt);
@@ -44,7 +44,7 @@ export default function MobileShell() {
   const install = useInstallPrompt();
   const consentAnswered = useConsentAnswered();
 
-  // "Edit my profile" buttons inside templates ask for the profile; here that's a tab.
+  // "Edit my page" buttons inside templates ask for the page settings; here that's a tab.
   const tab: Tab | null = mode === "brand" ? "brand" : openTab;
   const setTab = (t: Tab | null) => {
     if (mode === "brand") setMode("slide");
@@ -61,9 +61,9 @@ export default function MobileShell() {
     { id: "edit", label: "Edit", icon: <EditIcon /> },
     { id: "style", label: "Style", icon: <StyleIcon />, hidden: !style.key },
     { id: "size", label: "Size", icon: <SizeIcon /> },
-    { id: "brand", label: "Profile", icon: <BrandIcon /> },
+    { id: "brand", label: "My page", icon: <BrandIcon /> },
   ];
-  const sheetTitle = { edit: "Edit", style: "Text style", size: "Size", brand: "Profile" } as const;
+  const sheetTitle = { edit: "Edit", style: "Text style", size: "Size", brand: "My page" } as const;
 
   return (
     <div className="app-chrome fixed inset-0 flex flex-col bg-bg">
@@ -185,6 +185,7 @@ function SizeSheet() {
   const size = useEditor((s) => s.size);
   const setSize = useEditor((s) => s.setSize);
   const scale = useEditor((s) => s.brand.exportScale);
+  const format = useEditor((s) => s.brand.exportFormat);
   const update = useEditor((s) => s.update);
   return (
     <>
@@ -217,7 +218,13 @@ function SizeSheet() {
         options={QUALITY}
         onChange={(v) => update(["brand"], { exportScale: Number(v) as Brand["exportScale"] })}
       />
-      <Note>Sharper keeps text crisp when zoomed in; Instagram scales it down on upload.</Note>
+      <Segmented<NonNullable<Brand["exportFormat"]>>
+        label="File type"
+        value={format ?? "png"}
+        options={FILE_TYPES}
+        onChange={(exportFormat) => update(["brand"], { exportFormat })}
+      />
+      <Note>Sharper keeps text crisp when zoomed in; Instagram scales it down on upload. JPG files are smaller and look the same once posted.</Note>
     </>
   );
 }

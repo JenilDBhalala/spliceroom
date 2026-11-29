@@ -1,4 +1,5 @@
 import type { Brand, Posts, SlideKind, StyledKey } from "@/types/post";
+import { forgetCurrent } from "@/lib/drafts";
 import { toastUndo } from "@/lib/history";
 import { POST_OF } from "@/lib/render";
 import { useEditor, useSlides } from "@/lib/store";
@@ -104,6 +105,7 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
           className="btn btn-small btn-ghost btn-danger"
           onClick={() => {
             resetTemplate(fmt as keyof Posts);
+            void forgetCurrent(fmt);
             toastUndo(`${templateInfo(fmt).name} is back to the sample.`);
           }}
         >
@@ -134,7 +136,7 @@ function PageNameToggle({ post }: { post: keyof Posts }) {
       {on && (
         <>
           <Segmented<NonNullable<Brand["markAs"]>> label="Show as" value={as === "logo" && !hasLogo ? "handle" : as} options={options} onChange={(markAs) => update(["brand"], { markAs })} />
-          {!hasLogo && <Note>Add a logo image under Profile to show it here instead.</Note>}
+          {!hasLogo && <Note>Add a logo image under My page to show it here instead.</Note>}
         </>
       )}
     </>
