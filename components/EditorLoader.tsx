@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 const Editor = dynamic(() => import("@/components/Editor"), { ssr: false });
 
 /**
- * Shows `fallback` (server-rendered HTML: what search engines and slow connections see first)
+ * Shows `fallback` (server-rendered, so it paints before any script runs)
  * until the editor has loaded and restored saved work.
  */
 export default function EditorLoader({ fallback }: { fallback: ReactNode }) {

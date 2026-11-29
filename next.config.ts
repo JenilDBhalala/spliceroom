@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  // Links from before the editor moved to /create (shared, bookmarked, or old tool page buttons). The query carries over.
+  async redirects() {
+    return [
+      { source: "/", has: [{ type: "query", key: "t" }], destination: "/create", permanent: false },
+      { source: "/", has: [{ type: "query", key: "size" }], destination: "/create", permanent: false },
+    ];
+  },
   // The service worker must always be re-checked so app updates reach installed users.
   async headers() {
     return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }];

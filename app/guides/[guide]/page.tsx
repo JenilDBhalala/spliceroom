@@ -1,0 +1,151 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { guideBySlug, GUIDES, type Guide } from "@/lib/guides";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { editorHref, toolBySlug } from "@/lib/tools";
+
+export function generateStaticParams() {
+  return GUIDES.map((g) => ({ guide: g.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/guides/[guide]">): Promise<Metadata> {
+  const guide = guideBySlug((await params).guide);
+  if (!guide) return {};
+  const url = `/guides/${guide.slug}`;
+  return {
+    title: guide.title,
+    description: guide.description,
+    alternates: { canonical: url },
+    // These replace the layout's whole openGraph and twitter objects, so the shared fields are repeated.
+    openGraph: { type: "article", siteName: SITE_NAME, locale: "en_US", title: guide.title, description: guide.description, url, modifiedTime: guide.updated },
+    twitter: { card: "summary_large_image", title: guide.title, description: guide.description },
+  };
+}
+
+const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export default async function GuidePage({ params }: PageProps<"/guides/[guide]">) {
+  const guide = guideBySlug((await params).guide);
+  if (!guide) notFound();
+  const tools = guide.tools.flatMap(([slug, label]) => {
+    const t = toolBySlug(slug);
+    return t ? [{ href: editorHref(t), page: `/${t.slug}`, label }] : [];
+  });
+
+  return (
+    <div className="min-h-dvh bg-bg">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(guide)).replace(/</g, "\\u003c") }} />
+      <SiteHeader href={tools[0]?.href} cta={tools[0]?.label} />
+
+      <main className="mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-10 pb-16 md:pt-14">
+        <div className="flex flex-col gap-4">
+          <p className="m-0 text-[11px] font-bold tracking-[.12em] text-muted uppercase">Guide · Updated {dateLabel(guide.updated)}</p>
+          <h1 className="m-0 font-display text-[clamp(40px,7vw,60px)] leading-[1.02] font-normal tracking-[.01em] uppercase">{guide.h1}</h1>
+          <p className="m-0 text-lg leading-relaxed">{guide.lead}</p>
+        </div>
+
+        {guide.sections.map((s) => (
+          <section key={s.h2} className="flex flex-col gap-3.5">
+            <h2 className="m-0 font-display text-[28px] leading-tight font-normal tracking-[.02em] uppercase">{s.h2}</h2>
+            {s.paras?.map((p) => (
+              <p key={p} className="m-0 text-[15.5px] leading-relaxed text-fg/90">
+                {p}
+              </p>
+            ))}
+            {s.list && <List items={s.list} ordered={s.ordered} />}
+            {s.table && (
+              <div className="overflow-x-auto rounded-xl border border-line">
+                <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                  <thead className="bg-panel">
+                    <tr>
+                      {s.table.head.map((h) => (
+                        <th key={h} scope="col" className="px-4 py-3 font-semibold">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.table.rows.map((r) => (
+                      <tr key={r[0]} className="border-t border-line">
+                        {r.map((c, i) =>
+                          i === 0 ? (
+                            <th key={i} scope="row" className="px-4 py-3 font-semibold">
+                              {c}
+                            </th>
+                          ) : (
+                            <td key={i} className={`px-4 py-3 ${i === 1 ? "whitespace-nowrap tabular-nums" : "text-muted"}`}>
+                              {c}
+                            </td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        ))}
+
+        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-6 md:p-8">
+          <p className="m-0 font-display text-2xl leading-tight tracking-[.02em] uppercase md:text-3xl">Try it now. It&rsquo;s free.</p>
+          <div className="flex flex-wrap gap-2.5">
+            {tools.map((t, i) => (
+              <a key={t.href} href={t.href} className={`btn min-h-11 px-5 ${i === 0 ? "btn-primary" : ""}`}>
+                {t.label}
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
+
+function List({ items, ordered }: { items: string[]; ordered?: boolean }) {
+  const Tag = ordered ? "ol" : "ul";
+  return (
+    <Tag className="m-0 flex list-none flex-col gap-2.5 p-0">
+      {items.map((item, i) => (
+        <li key={item} className="flex gap-3 text-[15.5px] leading-relaxed text-fg/90">
+          {ordered ? (
+            <span aria-hidden className="w-5 flex-none font-display text-lg leading-[1.5] text-accent">
+              {i + 1}
+            </span>
+          ) : (
+            <span aria-hidden className="mt-2.5 size-2 flex-none rounded-full bg-accent" />
+          )}
+          <span>{item}</span>
+        </li>
+      ))}
+    </Tag>
+  );
+}
+
+function structuredData(guide: Guide) {
+  const url = new URL(`/guides/${guide.slug}`, SITE_URL).href;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: guide.title,
+        description: guide.description,
+        url,
+        dateModified: guide.updated,
+        publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL.href },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL.href },
+          { "@type": "ListItem", position: 2, name: guide.h1, item: url },
+        ],
+      },
+    ],
+  };
+}

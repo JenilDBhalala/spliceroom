@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LEGAL_UPDATED, SITE_NAME } from "@/lib/site";
-import LegalLinks from "./LegalLinks";
 import LogoMark from "./LogoMark";
+import { SiteFooter } from "./SiteChrome";
 
 /** Readable single-column page for the Privacy Policy and Terms. */
 export default function LegalPage({ title, children }: { title: string; children: ReactNode }) {
@@ -14,7 +14,7 @@ export default function LegalPage({ title, children }: { title: string; children
             <LogoMark className="size-7" id="legal-logo" />
             {SITE_NAME}
           </Link>
-          <Link href="/" className="btn btn-primary btn-small min-h-9">
+          <Link href="/create" className="btn btn-primary btn-small min-h-9">
             Open the editor
           </Link>
         </div>
@@ -24,14 +24,7 @@ export default function LegalPage({ title, children }: { title: string; children
         <p className="text-sm text-muted">Last updated: {LEGAL_UPDATED}</p>
         {children}
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom,0px))] text-xs text-muted">
-          <span>
-            © {LEGAL_UPDATED.slice(-4)} {SITE_NAME}
-          </span>
-          <LegalLinks />
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

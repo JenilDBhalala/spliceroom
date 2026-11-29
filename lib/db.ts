@@ -3,6 +3,9 @@
 const DB = "spliceroom";
 const STORE = "kv";
 
+/** Where the editor keeps its work in progress (read by the home page to offer "Continue"). */
+export const DRAFT_KEY = "editor";
+
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {

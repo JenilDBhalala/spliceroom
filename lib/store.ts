@@ -5,7 +5,7 @@ import type {
   Brand, CustomPost, FormatId, Framing, ImageLayer, ImageSlot, Layer, Lesson, ListItem, PostSize, Posts, RenderState, SlotPath, Story,
   StyledKey, TextBlock, TextLayer, TextStyle, TimelineRow,
 } from "@/types/post";
-import { idbDel, idbGet, idbSet } from "@/lib/db";
+import { DRAFT_KEY, idbDel, idbGet, idbSet } from "@/lib/db";
 import { readImageFile } from "@/lib/images";
 import { FRAMES, layersPath, slidesFor } from "@/lib/render";
 
@@ -34,7 +34,7 @@ const row = (label: string, title = "", year = ""): TimelineRow => ({ id: nextId
 
 /* ---------- defaults (same opening state as the reference) ---------- */
 
-const defaultBrand = (): Brand => ({
+export const defaultBrand = (): Brand => ({
   name: "yourpage",
   logo: slot("logo", { noPH: true }),
   accent: "#bafeb8",
@@ -224,7 +224,7 @@ export const CANVAS_PRESETS: { id: string; name: string; make: () => CustomPost 
   },
 ];
 
-const defaultPosts = (): Posts => ({
+export const defaultPosts = (): Posts => ({
   headline: {
     style: DEFAULT_STYLES.headline,
     img: slot("photo"),
@@ -450,7 +450,6 @@ export interface EditorState {
 /* ---------- saving ---------- */
 
 // Everything you make is saved on this device in IndexedDB (photos included) and restored on the next visit.
-const DRAFT_KEY = "editor";
 const LEGACY_KEY = "spliceroom.brand.v1"; // brand-only localStorage save from before drafts
 
 type Persisted = { brand: Brand; posts: Posts; size: PostSize; fmt: FormatId };
@@ -462,8 +461,34 @@ let pending: StorageValue<Persisted> | null = null;
 let warned = false;
 let firstVisit = false;
 
+let linked = false;
+
 /** True when nothing was saved on this device yet (known once saved work has loaded). */
 export const isFirstVisit = () => firstVisit;
+/** Open the template picker on load: a first visit that didn't come from a link naming the template. */
+export const opensPicker = () => firstVisit && !linked;
+
+/**
+ * `/create?t=meme&size=story` (the tool pages' buttons) opens on that template and size.
+ * The params are then dropped from the address, so a reload keeps whatever was picked since.
+ */
+function applyLink(s: EditorState): EditorState {
+  if (typeof window === "undefined") return s;
+  const q = new URLSearchParams(location.search);
+  const t = q.get("t");
+  const size = q.get("size");
+  if (t === null && size === null) return s;
+  const next = { ...s };
+  if (t && t in s.posts) {
+    next.fmt = t as FormatId;
+    linked = true;
+  }
+  if (size && size in FRAMES) next.size = size as PostSize;
+  q.delete("t");
+  q.delete("size");
+  history.replaceState(history.state, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
+  return next;
+}
 
 async function flushSave() {
   clearTimeout(saveTimer);
@@ -695,11 +720,19 @@ export const useEditor = create<EditorState>()(
       partialize: (s): Persisted => ({ brand: s.brand, posts: s.posts, size: s.size, fmt: s.fmt }),
       merge: (persisted, current) => {
         firstVisit = !persisted;
-        return persisted ? mergeSaved(persisted as Partial<Persisted>, current) : current;
+        return applyLink(persisted ? mergeSaved(persisted as Partial<Persisted>, current) : current);
       },
     },
   ),
 );
+
+// A linked template is the work in progress from now on: save it, so a reload or the home page's
+// "Continue" comes back to it even before anything is edited. (Merging doesn't save by itself.)
+if (typeof window !== "undefined") {
+  useEditor.persist.onFinishHydration(() => {
+    if (linked) useEditor.setState({});
+  });
+}
 
 /* ---------- hooks and shared actions ---------- */
 

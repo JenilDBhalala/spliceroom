@@ -1,8 +1,9 @@
 // Spliceroom service worker: lets the installed app open offline.
-// Pages: network first (always fresh when online), cached copy when offline.
+// Pages: network first (always fresh when online), cached copy when offline; the editor (/create)
+// is the fallback for any page that wasn't visited before, so the installed app always opens.
 // Hashed build assets, fonts and icons: cache first (their URLs change when content does).
-const CACHE = "spliceroom-v1";
-const OFFLINE_PAGE = "/";
+const CACHE = "spliceroom-v2";
+const OFFLINE_PAGE = "/create";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -34,11 +35,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(OFFLINE_PAGE, copy));
+          // Each page under its own address (the editor's without ?t=, which it reads only once).
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(url.pathname, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(OFFLINE_PAGE)),
+        .catch(async () => (await caches.match(url.pathname)) || caches.match(OFFLINE_PAGE)),
     );
     return;
   }

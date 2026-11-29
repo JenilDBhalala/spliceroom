@@ -12,7 +12,7 @@ import { CONSENT_EVENT, getConsent, setConsent, type Consent } from "@/lib/conse
 export default function ConsentBanner() {
   const [open, setOpen] = useState(false);
   // In the editor, phones have a tab bar at the bottom to stay clear of.
-  const inEditor = usePathname() === "/";
+  const inEditor = usePathname() === "/create";
 
   useEffect(() => {
     // Read after mount: localStorage isn't available during server rendering.

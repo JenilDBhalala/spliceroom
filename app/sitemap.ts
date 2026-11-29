@@ -1,9 +1,13 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { GUIDES } from "@/lib/guides";
+import { TOOLS } from "@/lib/tools";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL.href, changeFrequency: "weekly", priority: 1 },
+    ...TOOLS.map((t) => ({ url: new URL(`/${t.slug}`, SITE_URL).href, changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...GUIDES.map((g) => ({ url: new URL(`/guides/${g.slug}`, SITE_URL).href, lastModified: g.updated, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: new URL("/privacy", SITE_URL).href, changeFrequency: "yearly", priority: 0.3 },
     { url: new URL("/terms", SITE_URL).href, changeFrequency: "yearly", priority: 0.3 },
   ];

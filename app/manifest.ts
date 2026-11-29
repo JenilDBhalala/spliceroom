@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${SITE_NAME}: meme & post maker`,
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
-    start_url: "/",
+    start_url: "/create",
     display: "standalone",
     background_color: "#0d0f0d",
     theme_color: "#0d0f0d",

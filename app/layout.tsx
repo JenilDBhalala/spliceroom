@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   appleWebApp: { title: SITE_NAME, capable: true, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Search Console ownership check; set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code it gives you.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }),
 };
 
 export const viewport: Viewport = {
