@@ -169,7 +169,7 @@ function TextFields({ layer: l, path }: EditorProps<TextLayer>) {
   const theme = useEditor((s) => s.brand.accent);
   return (
     <>
-      <TextField label="Text" area value={l.text} onChange={(text) => set({ text })} tip={HIGHLIGHT_TIP} />
+      <TextField edits={`layer:${l.id}`} label="Text" area value={l.text} onChange={(text) => set({ text })} tip={HIGHLIGHT_TIP} />
       <FontPicker label="Font" value={l.font} onChange={(font) => set({ font })} />
       <TypeControls font={l.font} weight={l.weight} tracking={l.tracking} leading={l.leading} onChange={set} />
       <Slider label="Size" value={l.size} min={10} max={320} step={2} format={(v) => `${Math.round(v)}`} onChange={(size) => set({ size })} />

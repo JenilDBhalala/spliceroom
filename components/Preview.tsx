@@ -3,14 +3,24 @@ import type { Framing, ImageSlot, Region, TextMove, TextMoves } from "@/types/po
 import { renderSlide } from "@/lib/render";
 import { MIN_ZOOM, WRAP_MAX, WRAP_MIN, imageOf, overflow } from "@/lib/render/helpers";
 import { getIn, loadFileInto, slideLayers, useEditor, useRenderState, useSlides } from "@/lib/store";
+import { requestEdit } from "@/lib/editRequest";
 import { useRedrawTick } from "@/lib/useRedrawTick";
 
 type Pt = { x: number; y: number };
 
 /** Screen pixels a pointer must travel before a press counts as a drag. */
 const TAP_SLOP = 6;
-/** Template text snaps back into its original column or row within this fraction of the slide. */
-const SNAP = 0.012;
+/** Things snap to the slide's middle (and template text to its original spot) within this many screen pixels. */
+const SNAP_PX = 8;
+
+/** Where a guide line shows while dragging: through the slide's middle, or the text's original spot. */
+type Guide = "center" | "origin" | null;
+
+/** `v` pulled onto the first target within `within`; says which target it took. */
+function snapTo(v: number, targets: [number, Exclude<Guide, null>][], within: number): [number, Guide] {
+  for (const [t, kind] of targets) if (Math.abs(v - t) < within) return [t, kind];
+  return [v, null];
+}
 
 /**
  * The big slide preview: drag a photo to reposition it, scroll or pinch to zoom,
@@ -33,8 +43,10 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
     start: { x: number; y: number };
     moved: boolean;
     pinch?: { dist: number; value: number };
-    /** Text drags track the unsnapped position, so snapping never sticks. */
+    /** Drags track the unsnapped position (text offset, or a layer's center), so snapping never sticks. */
     raw?: { dx: number; dy: number };
+    /** Template text: its center on the slide with no offset, to know which offset centers it. */
+    base?: { cx: number; cy: number };
   } | null>(null);
   // Dragging a side handle of the selected text: changes the width its lines wrap to.
   const sizer = useRef<{ reg: Region; dir: 1 | -1; start: Pt; rect: DOMRect; wrap0: number; k0: number } | null>(null);
@@ -45,8 +57,17 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
   const [selBox, setSelBox] = useState<Region | null>(null);
   const layerSel = useEditor((s) => s.layerSel);
   const textSel = useEditor((s) => s.textSel?.key ?? null);
-  // Guide lines while a text block sits snapped on its original column (v) or row (h).
-  const [guides, setGuides] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
+  // Guide lines while the dragged thing sits snapped: vertical (v) and horizontal (h).
+  const [guides, setGuidesState] = useState<{ v: Guide; h: Guide }>({ v: null, h: null });
+  const guidesRef = useRef(guides);
+  const setGuides = (next: { v: Guide; h: Guide }) => {
+    const was = guidesRef.current;
+    if (was.v === next.v && was.h === next.h) return;
+    // A small tap on phones when something lands on a guide, so it's felt as well as seen.
+    if ((next.v && next.v !== was.v) || (next.h && next.h !== was.h)) navigator.vibrate?.(6);
+    guidesRef.current = next;
+    setGuidesState(next);
+  };
   const state = useRenderState();
   const { W, H } = state.frame;
   const frameRef = useRef(state.frame);
@@ -200,8 +221,13 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
     } else if (pointers.current.size === 0) {
       gesture.current = null;
       setDragging(false);
-      setGuides({ v: false, h: false });
-      if (!g.moved) onItemTap?.();
+      setGuides({ v: null, h: null });
+      if (!g.moved) {
+        // A tap on text (not a drag) brings up the box that edits its words, ready to type.
+        if (g.reg.text) requestEdit(g.reg.text.key);
+        else if (g.reg.layer?.resize === "size") requestEdit(`layer:${g.reg.layer.id}`);
+        onItemTap?.();
+      }
     }
   };
 
@@ -281,27 +307,35 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
             return;
           }
           const st = useEditor.getState();
+          // The snap distance as a fraction of the slide, the same few pixels at any preview size.
+          const near = SNAP_PX / g.rect.width;
+          const nearY = SNAP_PX / g.rect.height;
           if (g.reg.text) {
             const f = frameRef.current;
             const m = moveOf(g.reg);
             const raw = (g.raw ??= { dx: m.dx, dy: m.dy });
+            const base = (g.base ??= { cx: g.reg.x + g.reg.w / 2 - m.dx * f.W, cy: g.reg.y + g.reg.h / 2 - m.dy * f.H });
             raw.dx += (pt.x - g.last.x) / f.W;
             raw.dy += (pt.y - g.last.y) / f.H;
-            const snap = (v: number) => (Math.abs(v) < SNAP ? 0 : v);
-            const dx = Math.max(-1, Math.min(1, snap(raw.dx)));
-            const dy = Math.max(-1, Math.min(1, snap(raw.dy)));
-            setGuides({ v: dx === 0, h: dy === 0 });
-            st.update(g.reg.path, { [g.reg.text.key]: { ...m, dx, dy } });
+            // The offsets that put the text's center on the slide's middle line, then back on its own spot.
+            const [dx, v] = snapTo(raw.dx, [[(f.W / 2 - base.cx) / f.W, "center"], [0, "origin"]], near);
+            const [dy, h] = snapTo(raw.dy, [[(f.H / 2 - base.cy) / f.H, "center"], [0, "origin"]], nearY);
+            setGuides({ v, h });
+            st.update(g.reg.path, { [g.reg.text.key]: { ...m, dx: Math.max(-1, Math.min(1, dx)), dy: Math.max(-1, Math.min(1, dy)) } });
             g.last = pt;
             return;
           }
           if (g.reg.layer) {
             const l = getIn<{ x: number; y: number }>(st, g.reg.path);
             const f = frameRef.current;
-            st.update(g.reg.path, {
-              x: Math.max(0, Math.min(1, l.x + (pt.x - g.last.x) / f.W)),
-              y: Math.max(0, Math.min(1, l.y + (pt.y - g.last.y) / f.H)),
-            });
+            const raw = (g.raw ??= { dx: l.x, dy: l.y });
+            raw.dx = Math.max(0, Math.min(1, raw.dx + (pt.x - g.last.x) / f.W));
+            raw.dy = Math.max(0, Math.min(1, raw.dy + (pt.y - g.last.y) / f.H));
+            // A layer's x and y are its center, so the slide's middle is 0.5.
+            const [x, v] = snapTo(raw.dx, [[0.5, "center"]], near);
+            const [y, h] = snapTo(raw.dy, [[0.5, "center"]], nearY);
+            setGuides({ v, h });
+            st.update(g.reg.path, { x, y });
             g.last = pt;
             return;
           }
@@ -318,6 +352,10 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
           g.last = pt;
         }}
         onPointerUp={(e) => endPointer(e.pointerId)}
+        // A tap can open the phone's edit sheet, moving things under the finger. The browser's follow-up
+        // mouse press and click would then land on whatever is there now (stealing focus from the text box
+        // the tap just opened, or pressing a button). Pointer events already handled the tap, so drop them.
+        onTouchEnd={(e) => e.preventDefault()}
         onPointerCancel={(e) => endPointer(e.pointerId)}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -327,11 +365,20 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
           if (target) loadFileInto(target, e.dataTransfer.files[0]);
         }}
       />
-      {dragging && selBox?.text && guides.v && (
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-accent/80" style={{ left: `${((selBox.x + selBox.w / 2) / W) * 100}%` }} />
+      {/* Snap guides: a solid line through the slide's middle, a fainter dashed one on the text's original spot. */}
+      {dragging && selBox && guides.v && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 -ml-px w-0 border-l-2 ${guides.v === "center" ? "border-accent" : "border-dashed border-accent/60"}`}
+          style={{ left: guides.v === "center" ? "50%" : `${((selBox.x + selBox.w / 2) / W) * 100}%` }}
+        />
       )}
-      {dragging && selBox?.text && guides.h && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 h-px bg-accent/80" style={{ top: `${((selBox.y + selBox.h / 2) / H) * 100}%` }} />
+      {dragging && selBox && guides.h && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 -mt-px h-0 border-t-2 ${guides.h === "center" ? "border-accent" : "border-dashed border-accent/60"}`}
+          style={{ top: guides.h === "center" ? "50%" : `${((selBox.y + selBox.h / 2) / H) * 100}%` }}
+        />
       )}
       {selBox && (
         <div

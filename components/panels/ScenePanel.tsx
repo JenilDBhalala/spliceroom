@@ -28,12 +28,12 @@ export default function ScenePanel() {
       <ImageSlot label="Movie still" path={[...P, "img"]} />
       <Segmented<ScenePost["bars"]> label="Black bars" value={bars} options={BARS} onChange={setBars} />
       <Group title="Subtitle">
-        <TextField label="Subtitle" area value={subtitle} onChange={setSubtitle} tip="One or two short lines, like the movie's subtitles. Empty hides it." />
+        <TextField edits="scene.subtitle" label="Subtitle" area value={subtitle} onChange={setSubtitle} tip="One or two short lines, like the movie's subtitles. Empty hides it." />
         <Segmented<ScenePost["subColor"]> label="Color" value={subColor} options={COLORS} onChange={setSubColor} />
         <Toggle label="Italic" checked={italic} onChange={setItalic} />
       </Group>
       <Group title="Caption">
-        <TextField label="Caption above" area value={caption} onChange={setCaption} tip={`e.g. POV: … Empty hides it. ${HIGHLIGHT_TIP}`} />
+        <TextField edits="scene.caption" label="Caption above" area value={caption} onChange={setCaption} tip={`e.g. POV: … Empty hides it. ${HIGHLIGHT_TIP}`} />
       </Group>
     </>
   );

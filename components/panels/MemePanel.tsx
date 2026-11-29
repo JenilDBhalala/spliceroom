@@ -37,7 +37,7 @@ export default function MemePanel() {
       <Segmented<MemePost["mode"]> label="Meme style" value={mode} options={MODES} onChange={setMemeMode} />
       {mode === "caption" && (
         <>
-          <TextField label="Caption" area value={caption} onChange={setCaption} tip={HIGHLIGHT_TIP} />
+          <TextField edits="meme.caption" label="Caption" area value={caption} onChange={setCaption} tip={HIGHLIGHT_TIP} />
           <Segmented<NonNullable<MemePost["captionAt"]>> label="Caption" value={captionAt ?? "top"} options={PLACES} onChange={setCaptionAt} />
           <ColorField label="Caption background" value={barColor} onChange={setMemeBar} />
           <Segmented<NonNullable<MemePost["pad"]>> label="Space around the photo" value={pad ?? "none"} options={PADS} onChange={setPad} />
@@ -46,8 +46,8 @@ export default function MemePanel() {
       <ImageSlot label="Photo" path={[...P, "img"]} />
       {mode === "classic" && (
         <>
-          <TextField label="Top text" value={top} onChange={setTop} tip="Leave empty for bottom text only." />
-          <TextField label="Bottom text" value={bottom} onChange={setBottom} tip={HIGHLIGHT_TIP} />
+          <TextField edits="meme.top" label="Top text" value={top} onChange={setTop} tip="Leave empty for bottom text only." />
+          <TextField edits="meme.bottom" label="Bottom text" value={bottom} onChange={setBottom} tip={HIGHLIGHT_TIP} />
         </>
       )}
     </>

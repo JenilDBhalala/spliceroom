@@ -23,8 +23,8 @@ export default function TimelinePanel() {
               empty="Optional transparent PNG. Without one, the title text is used."
             />
             <Row>
-              <TextField label="Title" value={r.title} onChange={(title) => update(path, { title })} />
-              <TextField label="Year" value={r.year} onChange={(year) => update(path, { year })} />
+              <TextField edits={`timeline.title${i}`} label="Title" value={r.title} onChange={(title) => update(path, { title })} />
+              <TextField edits={`timeline.year${i}`} label="Year" value={r.year} onChange={(year) => update(path, { year })} />
             </Row>
             {rows.length > 2 && (
               <button type="button" className="btn btn-small btn-danger self-start" onClick={() => removeRow(i)}>

@@ -63,7 +63,7 @@ export default function TweetPanel() {
   }, [autoDate]);
   return (
     <>
-      <TextField label="Post text" area value={text} onChange={setText} tip={HIGHLIGHT_TIP} />
+      <TextField edits="tweet.card" label="Post text" area value={text} onChange={setText} tip={HIGHLIGHT_TIP} />
       <Toggle label="Add an image" checked={showImage} onChange={setShowImage} />
       {showImage && (
         <>

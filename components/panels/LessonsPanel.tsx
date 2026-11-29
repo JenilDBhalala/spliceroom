@@ -32,8 +32,8 @@ function Cover() {
   return (
     <>
       <ImageSlot label="Cover photo" path={[...P, "img"]} />
-      <TextField label="Top line" value={kicker} onChange={setKicker} tip="Small accent line above the title. Leave empty to hide it." />
-      <TextField label="Movie title" value={title} onChange={setTitle} tip={HIGHLIGHT_TIP} />
+      <TextField edits="lessonsCover.kicker" label="Top line" value={kicker} onChange={setKicker} tip="Small accent line above the title. Leave empty to hide it." />
+      <TextField edits="lessonsCover.title" label="Movie title" value={title} onChange={setTitle} tip={HIGHLIGHT_TIP} />
       <ImageSlot
         label="Title logo"
         path={[...P, "logo"]}
@@ -63,8 +63,9 @@ function LessonSlide({ i }: { i: number }) {
   return (
     <>
       <ImageSlot key={ls.id} label="Photo" path={[...path, "img"]} />
-      <TextField label="Lesson" value={ls.title} onChange={(title) => update(path, { title })} tip="Short and punchy, e.g. Seize the day." />
+      <TextField edits="lessonItem.title" label="Lesson" value={ls.title} onChange={(title) => update(path, { title })} tip="Short and punchy, e.g. Seize the day." />
       <TextField
+        edits="lessonItem.body"
         label="Text"
         area
         value={ls.text}

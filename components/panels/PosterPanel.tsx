@@ -14,18 +14,18 @@ export default function PosterPanel() {
   return (
     <>
       <ImageSlot label="Poster photo" path={[...P, "img"]} />
-      <TextField label="Title" value={title} onChange={setTitle} tip={HIGHLIGHT_TIP} />
+      <TextField edits="poster.title" label="Title" value={title} onChange={setTitle} tip={HIGHLIGHT_TIP} />
       <ImageSlot
         label="Title logo"
         path={[...P, "logo"]}
         contain
         empty="Optional. A transparent PNG of the title. Without one, the title text is used."
       />
-      <TextField label="Tagline" area value={tagline} onChange={setTagline} tip="Shown above the title. Leave empty to hide it." />
+      <TextField edits="poster.tagline" label="Tagline" area value={tagline} onChange={setTagline} tip="Shown above the title. Leave empty to hide it." />
       <Group title="Extras (leave any empty to hide it)">
-        <TextField label="Names across the top" value={top} onChange={setTop} tip="Usually the cast." />
-        <TextField label="Release line" value={date} onChange={setDate} tip="e.g. In cinemas June 2" />
-        <TextField label="Credits" area value={credits} onChange={setCredits} tip="The small print at the bottom." />
+        <TextField edits="poster.top" label="Names across the top" value={top} onChange={setTop} tip="Usually the cast." />
+        <TextField edits="poster.date" label="Release line" value={date} onChange={setDate} tip="e.g. In cinemas June 2" />
+        <TextField edits="poster.credits" label="Credits" area value={credits} onChange={setCredits} tip="The small print at the bottom." />
       </Group>
     </>
   );

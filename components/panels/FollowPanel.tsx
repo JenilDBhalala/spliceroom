@@ -7,7 +7,7 @@ export default function FollowPanel() {
   const setMode = useEditor((s) => s.setMode);
   return (
     <>
-      <TextField label="Headline" area value={cta} onChange={setCta} tip={HIGHLIGHT_TIP} />
+      <TextField edits="follow.cta" label="Headline" area value={cta} onChange={setCta} tip={HIGHLIGHT_TIP} />
       <Note>The card uses your page details: picture, name, numbers and bio. Fill it in once and every post reuses it.</Note>
       <button type="button" className="btn self-start" onClick={() => setMode("brand")}>
         Edit my page

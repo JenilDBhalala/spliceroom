@@ -35,7 +35,7 @@ function Cover() {
       {Array.from({ length: panelCount }, (_, i) => (
         <ImageSlot key={i} label={`Photo ${i + 1}`} path={[...P, "panels", i]} />
       ))}
-      <TextField label="Headline" area value={text} onChange={setText} tip={HIGHLIGHT_TIP} />
+      <TextField edits="listCover.text" label="Headline" area value={text} onChange={setText} tip={HIGHLIGHT_TIP} />
       <Group title="Post">
         <Toggle label={'"Swipe" tag'} checked={swipe} onChange={setSwipe} />
         <Toggle label="End with your follow card" checked={follow} onChange={setFollow} />
@@ -64,8 +64,8 @@ function MovieCard({ i }: { i: number }) {
         contain
         empty="Optional. A transparent PNG of the title. Without one, the title text is used."
       />
-      <TextField label="Title text" value={it.title} onChange={(title) => set({ title })} tip="Shown when there is no title logo." />
-      <TextField label="Line under the title" value={it.meta ?? ""} onChange={(meta) => set({ meta })} tip="e.g. 2024 · Drama. Empty hides it." />
+      <TextField edits="listItem.title" label="Title text" value={it.title} onChange={(title) => set({ title })} tip="Shown when there is no title logo." />
+      <TextField edits="listItem.meta" label="Line under the title" value={it.meta ?? ""} onChange={(meta) => set({ meta })} tip="e.g. 2024 · Drama. Empty hides it." />
       <FontPicker label="Title font" value={it.font} onChange={(font) => set({ font })} />
       <ColorField label="Title color" value={it.color} onChange={(color) => set({ color })} />
       <Group title="Rating">
@@ -76,7 +76,7 @@ function MovieCard({ i }: { i: number }) {
           onChange={(k) => update(P, { ratingKind: k })}
         />
         <Row>
-          <TextField label={RATING_LABEL[ratingKind]} value={it.rating} onChange={(rating) => set({ rating })} />
+          <TextField edits="listItem.rating" label={RATING_LABEL[ratingKind]} value={it.rating} onChange={(rating) => set({ rating })} />
         </Row>
         <Toggle label="Show rating" checked={it.showRating} onChange={(showRating) => set({ showRating })} />
       </Group>

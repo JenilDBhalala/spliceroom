@@ -42,6 +42,7 @@ function Cover() {
       )}
       <HeadlineChoices />
       <TextField
+        edits="newsCover.text"
         label="Headline"
         area
         value={text}
@@ -76,6 +77,7 @@ function StorySlide({ i }: { i: number }) {
       <ImageSlot key={st.id} label="Photo" path={[...path, "img"]} />
       <FoundPhotos path={[...path, "img"]} />
       <TextField
+        edits="newsStory.text"
         label="Text"
         area
         value={st.text}

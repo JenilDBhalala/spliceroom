@@ -26,7 +26,7 @@ export default function HeadlinePanel({ slide }: { slide: Slide }) {
   return (
     <>
       <ImageSlot label="Photo" path={[...P, "img"]} />
-      <TextField label="Headline" area value={text} onChange={setText} tip={HIGHLIGHT_TIP} />
+      <TextField edits="hlCover.text" label="Headline" area value={text} onChange={setText} tip={HIGHLIGHT_TIP} />
       <Row>
         <TextField label="Tag above" value={tag ?? ""} onChange={setTag} tip="e.g. BREAKING or EXCLUSIVE. Empty hides it." />
         <TextField label="Source line" value={source ?? ""} onChange={setSource} tip="e.g. Source: Variety. Empty hides it." />
