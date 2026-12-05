@@ -18,3 +18,6 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   };
 }
+/** Built once into a file for the static export. */
+export const dynamic = "force-static";
+

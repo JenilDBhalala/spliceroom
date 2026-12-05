@@ -1,0 +1,5 @@
+# Cloudflare redirect rules (next.config redirects don't run in a static export).
+# The news page became the announcement page.
+/movie-news-post-maker /announcement-post-maker 301
+# Old /?t=… and /?size=… editor links are sent on to /create by a script on the home page,
+# because these rules can't match on the query string.

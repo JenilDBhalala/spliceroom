@@ -1,0 +1,11 @@
+# The service worker must always be re-checked so app updates reach installed users.
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# Share images are written without a file extension, so say what they are.
+/opengraph-image
+  Content-Type: image/png
+/:page/opengraph-image
+  Content-Type: image/png
+/:section/:page/opengraph-image
+  Content-Type: image/png

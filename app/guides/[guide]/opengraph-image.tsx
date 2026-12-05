@@ -13,3 +13,6 @@ export default async function Image({ params }: { params: Promise<{ guide: strin
   const guide = guideBySlug((await params).guide);
   return shareCard(guide ? `${guide.h1}.` : "Guides", "Free guide · Spliceroom");
 }
+
+/** Built once into a file for the static export. */
+export const dynamic = "force-static";

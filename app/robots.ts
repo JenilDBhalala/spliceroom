@@ -8,3 +8,6 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: new URL("/sitemap.xml", SITE_URL).href,
   };
 }
+/** Built once into a file for the static export. */
+export const dynamic = "force-static";
+

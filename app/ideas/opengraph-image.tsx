@@ -7,3 +7,6 @@ export const contentType = "image/png";
 export default function Image() {
   return shareCard("Instagram post ideas, ready to edit.", "65+ ideas for 13 kinds of page · Free");
 }
+
+/** Built once into a file for the static export. */
+export const dynamic = "force-static";

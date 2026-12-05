@@ -13,3 +13,6 @@ export default async function Image({ params }: { params: Promise<{ category: st
   const cat = categoryBySlug((await params).category);
   return shareCard(cat ? `${cat.h1}.` : "Instagram post ideas.", "Free templates, ready to edit");
 }
+
+/** Built once into a file for the static export. */
+export const dynamic = "force-static";

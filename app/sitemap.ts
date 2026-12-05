@@ -15,3 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: new URL("/terms", SITE_URL).href, changeFrequency: "yearly", priority: 0.3 },
   ];
 }
+/** Built once into a file for the static export. */
+export const dynamic = "force-static";
+
