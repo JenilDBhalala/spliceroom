@@ -25,11 +25,6 @@ export default function PrivacyPage() {
           <strong>Your photos and text never leave your device.</strong> Images are made in your browser. We don&rsquo;t upload, store or see
           anything you put into a post.
         </li>
-        <li>
-          If you use the <strong>AI news tools</strong>, your search words and the links you pick go to our server, which opens those
-          articles and sends their text to Google&rsquo;s Gemini API to write the headlines and slides. If you add your own Gemini key, it is
-          sent along with those requests and never stored. Nothing else from your device is sent.
-        </li>
         <li>There are no accounts, and we don&rsquo;t ask for your name or email.</li>
         <li>
           We use <strong>Google Analytics</strong> to count visits and see which templates are used. In the EU, UK and Switzerland it only runs
@@ -42,8 +37,7 @@ export default function PrivacyPage() {
       <p>
         So your work is still there when you come back, {SITE_NAME} saves it in your browser&rsquo;s own storage on your device (IndexedDB and
         localStorage). This includes the text, photos and settings of your posts, your brand details (page name, logo, profile picture), the
-        post size you chose, your cookie choice and, if you add one, your own Gemini API key. This data is never sent to us, except your Gemini
-        key, which goes with your news requests as described in section 3. You can delete it at any time by clearing this site&rsquo;s
+        post size you chose, the posts you keep under &ldquo;My posts&rdquo;, and your cookie choice. This data is never sent to us. You can delete it at any time by clearing this site&rsquo;s
         data in your browser settings, or by using &ldquo;Start over&rdquo; in a template.
       </p>
 
@@ -57,8 +51,8 @@ export default function PrivacyPage() {
         <li>device and browser type, screen size and language;</li>
         <li>approximate location (country and city), which Google derives from your IP address. Google Analytics 4 does not store IP addresses;</li>
         <li>
-          three events from the app: which template you choose, when you open the AI news tools (and from which button), and when you
-          download a post (the template, post size and image quality, never the image or its text).
+          a few events from the app: which template you choose, and when you download, copy, save or reopen a post (the template, post
+          size, image quality and file type, never the image or its text).
         </li>
       </ul>
       <p>
@@ -86,23 +80,11 @@ export default function PrivacyPage() {
         browser loads the site, and keep short-lived logs of these requests to deliver the site and protect it from abuse. Fonts and icons are
         served from our own site, so loading {SITE_NAME} doesn&rsquo;t contact font services.
       </p>
-      <p>
-        When you use the AI news tools (&ldquo;AI news post&rdquo; and &ldquo;Find cinema news&rdquo;), our server reads public film news
-        feeds, downloads the articles you pick (or the link you paste) and their images, and receives any search words you type; search words
-        go to our own server only. The articles&rsquo; text is sent to the Gemini API (Google LLC) to write headlines and short slides; Google
-        processes it under its Gemini API terms, and on Google&rsquo;s free tier may use it to improve its products. It is public article text
-        and contains nothing about you. If you add your own Gemini API key, it is saved only in your browser and sent to our server with your news requests,
-        which use it for that request only and never store or log it; Google then processes the articles under your own agreement with
-        Google. We don&rsquo;t store your searches, the links, the articles or the results. To limit misuse, we count how
-        many stories each IP address turns into posts per day, in memory only. The outlet names in the news list link to the original
-        articles on those sites, which have their own privacy policies.
-      </p>
 
       <h2>4. Legal bases (GDPR and UK GDPR)</h2>
       <ul>
         <li>Analytics: your consent where it is required, which you can withdraw at any time.</li>
         <li>Hosting logs: our legitimate interest in running a secure, working website.</li>
-        <li>AI news tools: providing the feature you ask for; counting requests per IP address: our legitimate interest in preventing misuse.</li>
       </ul>
 
       <h2>5. International transfers</h2>

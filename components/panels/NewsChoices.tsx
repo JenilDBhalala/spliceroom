@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import type { ImageSlot, NewsPost, SlotPath } from "@/types/post";
+import { useEffect, useRef } from "react";
+import type { NewsPost } from "@/types/post";
 import { renderSlide, slidesFor } from "@/lib/render";
-import { NEWS_ZOOM, loadFound } from "@/lib/newsClient";
 import { useEditor, useRenderState } from "@/lib/store";
 import { useRedrawTick } from "@/lib/useRedrawTick";
-import RemoteImg from "@/components/RemoteImg";
 import { Note } from "./ui";
 
 const P = ["posts", "news"] as const;
@@ -63,68 +61,4 @@ function CoverThumb({ design }: { design: NonNullable<NewsPost["design"]> }) {
     return () => cancelAnimationFrame(raf);
   }, [design, state, tick, W, H]);
   return <canvas ref={ref} style={{ aspectRatio: `${W} / ${H}` }} className="block w-full rounded bg-black" />;
-}
-
-/** The headline options written for the story; tap one to put it on the cover. */
-export function HeadlineChoices() {
-  const headlines = useEditor((s) => s.posts.news.headlines);
-  const text = useEditor((s) => s.posts.news.text);
-  const update = useEditor((s) => s.update);
-  if (!headlines || headlines.length < 2) return null;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold">Headline options</span>
-      <div role="radiogroup" aria-label="Headline options" className="flex flex-col gap-1.5">
-        {headlines.map((h) => (
-          <button
-            key={h}
-            type="button"
-            role="radio"
-            aria-checked={h === text}
-            onClick={() => update(P, { text: h })}
-            className="cursor-pointer rounded-lg border border-line bg-raise px-3 py-2 text-left text-[13px] leading-snug hover:border-muted aria-checked:border-accent aria-checked:ring-1 aria-checked:ring-accent"
-          >
-            {h.replace(/\*/g, "")}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Photos found for the story; tap one to put it in the photo box at `path`. */
-export function FoundPhotos({ path }: { path: SlotPath }) {
-  const found = useEditor((s) => s.posts.news.found);
-  const update = useEditor((s) => s.update);
-  const showToast = useEditor((s) => s.showToast);
-  const [busy, setBusy] = useState<string | null>(null);
-  if (!found?.length) return null;
-  const use = async (url: string) => {
-    setBusy(url);
-    const src = await loadFound(url);
-    setBusy(null);
-    if (!src) return showToast("That photo couldn't be loaded. Try another.");
-    update(path, { src, zoom: NEWS_ZOOM, ox: 0, oy: -1 } satisfies Partial<ImageSlot>);
-  };
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold">Photos from the story</span>
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {found.map((f) => (
-          <button
-            key={f.url}
-            type="button"
-            title={`From ${f.from}`}
-            aria-label={`Use photo from ${f.from}`}
-            disabled={!!busy}
-            onClick={() => use(f.url)}
-            className="relative h-20 w-16 flex-none cursor-pointer overflow-hidden rounded-md border border-line bg-raise disabled:opacity-60"
-          >
-            <RemoteImg src={f.url} className="size-full object-cover" />
-            {busy === f.url && <span className="absolute inset-0 grid place-items-center bg-black/60 text-[11px] font-semibold text-white">…</span>}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }

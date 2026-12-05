@@ -1,11 +1,10 @@
 import type { NewsPost, Slide, Story } from "@/types/post";
 import { useEditor, useField } from "@/lib/store";
-import NewsLink from "@/components/NewsLink";
 import ImageSlot from "@/components/fields/ImageSlot";
 import Segmented from "@/components/fields/Segmented";
 import TextField from "@/components/fields/TextField";
 import Toggle from "@/components/fields/Toggle";
-import { DesignChoices, FoundPhotos, HeadlineChoices } from "./NewsChoices";
+import { DesignChoices } from "./NewsChoices";
 import { Group, HIGHLIGHT_TIP, OrderButtons, Row } from "./ui";
 
 const P = ["posts", "news"] as const;
@@ -30,17 +29,14 @@ function Cover() {
   const [follow, setFollow] = useField<boolean>(P, "follow");
   return (
     <>
-      <NewsLink from="news_panel" />
       <DesignChoices />
       <ImageSlot label="Cover photo" path={[...P, "img"]} />
-      <FoundPhotos path={[...P, "img"]} />
       {design === "photo" && (
         <>
           <ImageSlot label="Round inset photo" path={[...P, "inset"]} tip="Usually the real person behind the character." />
           <Toggle label="Show round inset" checked={insetOn} onChange={setInsetOn} />
         </>
       )}
-      <HeadlineChoices />
       <TextField
         edits="newsCover.text"
         label="Headline"
@@ -75,7 +71,6 @@ function StorySlide({ i }: { i: number }) {
   return (
     <>
       <ImageSlot key={st.id} label="Photo" path={[...path, "img"]} />
-      <FoundPhotos path={[...path, "img"]} />
       <TextField
         edits="newsStory.text"
         label="Text"

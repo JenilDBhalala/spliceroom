@@ -30,7 +30,7 @@ const WHY: [string, string][] = [
   ["Private", "Your photos and words stay on your device. Nothing is uploaded."],
   ["Made for phones", "Built for a small screen first. Add it to your home screen to use it like an app."],
   ["Carousels in one go", "Every slide saves at once, numbered in order."],
-  ["Movie news with AI", "Find trending cinema news or paste a link, and the post fills itself in."],
+  ["Ready for movie pages", "Posters, scene memes, movie lists, timelines and news posts, made the way the big film pages post."],
 ];
 
 const jsonLd = {

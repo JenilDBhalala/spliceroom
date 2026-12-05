@@ -219,23 +219,22 @@ export const TOOLS: Tool[] = [
     name: "News post maker",
     title: "Movie News Post Maker for Instagram",
     description:
-      "Make cinema and movie news posts for Instagram: a bold headline on a photo, a BREAKING tag and a source line. Find trending news or paste a link.",
+      "Make cinema and movie news posts for Instagram: a bold headline on a photo, a BREAKING tag and a source line, or a news story carousel. Free.",
     h1: "Movie news post maker",
-    lead: "A bold headline on a photo, a tag like BREAKING or EXCLUSIVE, and a source line, the way the big movie pages post news. Start from trending news or paste a link.",
+    lead: "A bold headline on a photo, a tag like BREAKING or EXCLUSIVE, and a source line, the way the big movie pages post news.",
     cta: "Make a news post",
     steps: [
-      ["Pick the story", "Find trending movie news, paste a link to an article, or type your own headline."],
-      ["Add the photo and tag", "Add a photo, a tag like BREAKING and a source line. Wrap words in *stars* to color them."],
+      ["Write the headline", "Type the headline. Wrap words in *stars* to color them in your brand color."],
+      ["Add the photo and tag", "Add a photo, a tag like BREAKING or EXCLUSIVE, and a source line."],
       ["Download", "Add a clean photo slide after it if you like, and save both."],
     ],
     features: [
       "Bold headline layouts made for movie news pages",
-      "Find trending news, or paste an article link to fill in the post with AI",
       "Color key words in your brand color",
       "News story carousels for longer stories",
     ],
     faqs: [
-      ["How do I make a news post from an article?", "Paste the article's link. The headline and photo choices fill in for you to edit before you download."],
+      ["How do I credit the source?", "Type it in the source line under the headline, like Source: Variety. Leave it empty to hide it."],
       ["Can I add my page's logo?", "Yes. Add your logo and page name once under My page, then turn on Show your page name on the post."],
     ],
   },

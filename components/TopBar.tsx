@@ -5,7 +5,6 @@ import { copySlide } from "@/lib/export";
 import { opensPicker, renderStateOf, useEditor, useSlides } from "@/lib/store";
 import { templateInfo } from "@/lib/templates";
 import LogoMark from "./LogoMark";
-import NewsButton from "./NewsButton";
 import { useSave } from "./SaveMenu";
 import SizePicker from "./SizePicker";
 import TemplatePicker from "./TemplatePicker";
@@ -67,7 +66,6 @@ export default function TopBar() {
           </span>
         </button>
         <SizePicker />
-        <NewsButton />
       </div>
 
       <div className="ml-auto flex items-center gap-2">

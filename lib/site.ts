@@ -2,7 +2,7 @@
 export const SITE_NAME = "Spliceroom";
 export const SITE_TITLE = "Spliceroom: free meme, poster & Instagram post maker";
 export const SITE_DESCRIPTION =
-  "Make memes, movie posters, quote cards, tweet-style posts, carousels, stories and cinema news posts with AI for Instagram in seconds. Free templates, 20+ social media fonts, 4:5, 1:1 and 9:16 sizes. Works on your phone, nothing to install.";
+  "Make memes, movie posters, quote cards, tweet-style posts, carousels, stories and cinema news posts for Instagram in seconds. Free templates, 20+ social media fonts, 4:5, 1:1 and 9:16 sizes. Works on your phone, nothing to install.";
 export const SITE_KEYWORDS = [
   "meme maker",
   "meme generator",
@@ -35,4 +35,4 @@ export const OPERATOR = "Jenil Bhalala";
 export const OPERATOR_COUNTRY = "India";
 export const CONTACT_EMAIL = "work.jenil.bhalala@gmail.com";
 /** Shown as "Last updated" on the legal pages; change it whenever they change. */
-export const LEGAL_UPDATED = "11 November 2026";
+export const LEGAL_UPDATED = "5 December 2026";

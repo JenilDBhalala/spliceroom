@@ -27,3 +27,5 @@ npm run dev   # http://localhost:3000
 Set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` to verify the site in Google Search Console, then submit `/sitemap.xml` there.
 
 `docs/SPLICEROOM_BRIEF.md` is the original build brief, and `docs/spliceroom-reference.html` the prototype it was ported from. Both are kept for history; the code is the source of truth now.
+
+The AI news feature (find trending cinema news or paste a link, and Gemini writes the post) is parked on the `ai-news` branch; it is not on `main`.
