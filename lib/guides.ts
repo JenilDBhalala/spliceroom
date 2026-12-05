@@ -32,7 +32,7 @@ export const GUIDES: Guide[] = [
       "Every Instagram size in pixels: feed posts (4:5 and 3:4), square, carousels, stories and reels, plus how the 3:4 profile grid crops your posts.",
     h1: "Instagram post sizes",
     lead: "The short answer: make feed posts and carousels 1080 × 1350 pixels (4:5), and stories and reels 1080 × 1920 (9:16). Here is every size, and why.",
-    updated: "2026-11-29",
+    updated: "2026-12-05",
     sections: [
       {
         h2: "Every size at a glance",
@@ -78,7 +78,7 @@ export const GUIDES: Guide[] = [
       },
       {
         h2: "Make a post at the right size",
-        paras: ["Every Spliceroom template comes in 4:5, 1:1 and 9:16 at 1080 pixels wide, or twice that. Pick a size at the top of the editor and switch any time; the layout adapts."],
+        paras: ["Every Spliceroom template comes in 4:5, 3:4, 1:1 and 9:16 at 1080 pixels wide, or twice that. Pick a size at the top of the editor and switch any time; the layout adapts."],
       },
     ],
     tools: [
@@ -143,6 +143,109 @@ export const GUIDES: Guide[] = [
       ["meme-generator", "Make a meme"],
       ["movie-scene-meme-generator", "Make a movie scene meme"],
       ["comparison-meme-maker", "Make a comparison"],
+    ],
+  },
+  {
+    slug: "best-fonts-for-instagram",
+    title: "Best Fonts for Instagram Posts (2026): free picks",
+    description:
+      "The best free fonts for Instagram posts, memes and carousels: bold headline fonts, clean sans, elegant serifs, handwriting and a Hindi pick. All free to use.",
+    h1: "Best fonts for Instagram posts",
+    lead: "Most great posts use just two fonts: a bold one that stops the scroll and a simple one that's easy to read. Here are the best free picks for each job.",
+    updated: "2026-12-05",
+    sections: [
+      {
+        h2: "Quick picks",
+        table: {
+          head: ["Use it for", "Font", "Style", "Why it works"],
+          rows: [
+            ["Memes", "Anton, Bebas Neue", "Tall, bold", "The classic meme look, readable on any photo."],
+            ["Headlines", "Montserrat, Bricolage", "Heavy, modern", "Big and punchy; stops the scroll."],
+            ["Clean posts", "Inter, DM Sans, Outfit", "Simple sans", "Calm and readable at small sizes."],
+            ["Elegant posts", "Playfair, Instrument Serif", "Serif", "Editorial and premium; great for quotes."],
+            ["Retro", "Fraunces, Shrikhand", "70s, groovy", "Warm and nostalgic for food and lifestyle."],
+            ["Handwritten", "Caveat, Dancing Script", "Script", "Personal notes and signatures."],
+            ["Hindi + English", "Baloo 2", "Friendly", "Covers Devanagari and Latin in one font."],
+          ],
+        },
+      },
+      {
+        h2: "How to pair fonts",
+        paras: [
+          "Pick one display font for the headline and one simple font for everything else. A bold sans like Montserrat with a clean sans like Inter always works; an elegant serif like Playfair with DM Sans feels premium.",
+          "Avoid more than two fonts on one post, and never two scripts together.",
+        ],
+      },
+      {
+        h2: "Make text easy to read",
+        list: [
+          "Big enough: on a phone, body text should still be readable without zooming in.",
+          "High contrast: white on dark or dark on light. On busy photos, add an outline, a shadow or a box behind the text.",
+          "Short lines: a few words per line reads faster than one long sentence.",
+          "Color one or two key words in your brand color instead of whole sentences.",
+        ],
+      },
+      {
+        h2: "Are these fonts free to use?",
+        paras: [
+          "Yes. All of them are open-source fonts under the SIL Open Font License, which allows personal and commercial use, including sponsored posts. In Spliceroom they're built in, so there's nothing to install.",
+        ],
+      },
+    ],
+    tools: [
+      ["instagram-post-maker", "Try the fonts"],
+      ["quote-maker", "Make a quote post"],
+      ["meme-generator", "Make a meme"],
+    ],
+  },
+  {
+    slug: "how-to-make-an-instagram-carousel",
+    title: "How to Make an Instagram Carousel (that people save)",
+    description:
+      "How to make an Instagram carousel: the right size, what to put on each slide, how many slides to use and carousel ideas that work. Free templates included.",
+    h1: "How to make an Instagram carousel",
+    lead: "A carousel is several slides in one post. Done well, it's the post people save and share. Here's how to make one, slide by slide.",
+    updated: "2026-12-05",
+    sections: [
+      {
+        h2: "Make a carousel in four steps",
+        ordered: true,
+        list: [
+          "Choose a format: a top list, a tips carousel or a story carousel. Each one starts filled in.",
+          "Write a cover that promises something specific, like 5 tips to sleep better.",
+          "Put one idea on each slide: a short title and a sentence or two.",
+          "Save every slide at once. They come out numbered in order, so they upload in the right sequence.",
+        ],
+      },
+      {
+        h2: "What to put on each slide",
+        list: [
+          "Slide 1, the cover: the hook. Big text, few words, a clear promise.",
+          "The middle slides: one idea each, with the same layout on every slide so it feels like a set.",
+          "The last slide: a summary or a call to action, like follow for more or save this for later.",
+        ],
+      },
+      {
+        h2: "The right size",
+        paras: [
+          "Use 1080 × 1350 (4:5) for every slide. The first slide sets the shape for the whole carousel, so keep them all the same. A carousel can hold up to 20 slides.",
+        ],
+      },
+      {
+        h2: "Carousel ideas that work",
+        list: [
+          "Tips and how-tos people want to keep.",
+          "Top lists and rankings people argue about in the comments.",
+          "Myth vs fact, to clear up something your audience gets wrong.",
+          "Before and after, to show a result.",
+          "A story in slides: a milestone, a launch or behind the scenes.",
+        ],
+      },
+    ],
+    tools: [
+      ["instagram-carousel-maker", "Make a carousel"],
+      ["tips-carousel-maker", "Make a tips carousel"],
+      ["top-10-list-maker", "Make a top list"],
     ],
   },
 ];

@@ -14,7 +14,8 @@ export type FormatId =
   | "scene";
 
 /** Output shape: portrait feed post, square post, or story / reel cover. */
-export type PostSize = "portrait" | "square" | "story";
+/** 4:5, 3:4 (the profile grid's shape), 1:1 and 9:16. */
+export type PostSize = "portrait" | "tall" | "square" | "story";
 
 /** Slide size in layout units (always 1080 wide). */
 export interface Frame {
@@ -76,7 +77,15 @@ export type FontKey =
   | "Dancing Script"
   | "Bangers"
   | "Press Start 2P"
-  | "Creepster";
+  | "Creepster"
+  | "Inter"
+  | "DM Sans"
+  | "Outfit"
+  | "Bricolage Grotesque"
+  | "Instrument Serif"
+  | "Fraunces"
+  | "Shrikhand"
+  | "Baloo 2";
 /** Kept for list movie titles, which pick from the same fonts. */
 export type TitleFont = FontKey;
 

@@ -1,6 +1,6 @@
 # Spliceroom
 
-Make Instagram posts from templates, or anything you like on the blank canvas (free text and photo layers): memes, tweet/X posts, quotes, comparisons, movie posters, movie lists, lessons, timelines, news and a follow card. Pick a template and a size (4:5, 1:1 or 9:16), add photos and text, tweak the text style (21 fonts), and save PNG or JPG files (carousels as a zip; on phones, Save offers the share sheet, to save to Photos or post straight to Instagram, or a file download). Works on phones, and your work is saved in the browser.
+Make Instagram posts from templates, or anything you like on the blank canvas (free text and photo layers): memes, tweet/X posts, quotes, comparisons, movie posters, movie lists, lessons, timelines, news and a follow card. Pick a template and a size (4:5, 3:4, 1:1 or 9:16), add photos and text, tweak the text style (29 fonts), and save PNG or JPG files (carousels as a zip; on phones, Save offers the share sheet, to save to Photos or post straight to Instagram, or a file download). Works on phones, and your work is saved in the browser.
 
 ```bash
 npm install
@@ -13,6 +13,7 @@ npm run dev   # http://localhost:3000
 - `app/create/page.tsx`: the editor (client only). `/create?t=meme&size=story` opens it on a template and size; old `/?t=` links redirect there (`next.config.ts`)
 - `app/[tool]/`, `lib/tools.ts`: one landing page per search (`/meme-generator`, `/movie-poster-maker`…); add an entry to `TOOLS` for a new one
 - `app/guides/[guide]/`, `lib/guides.ts`: how-to articles (`/guides/instagram-post-size`…)
+- `app/ideas/`, `lib/ideas.ts`, `lib/ideaPosts.ts`: example posts by kind of page (`/ideas/fitness-instagram-post-ideas`…). `ideas.ts` lists them (server-safe); `ideaPosts.ts` builds each over its template's sample. `/create?idea=<id>` opens one (`&top=…&bottom=…` fill a meme's text, as the home page's "try it" does), and the template picker has an Ideas tab. Until real photos are added, `lib/backdrops.ts` draws color backdrops
 - `components/`: top bar, preview, slide strip, per-slide panels and form fields
 - `lib/render/`: pure canvas renderers, one file per template (the original six ported from `docs/spliceroom-reference.html`)
 - `lib/templates.ts`: the template picker's groups and the size options
@@ -23,6 +24,7 @@ npm run dev   # http://localhost:3000
 - `lib/store.ts`: zustand store; work and page settings persist to IndexedDB
 - `lib/export.ts`: PNG/JPG files, share sheet, copy to clipboard and zip download (jszip)
 - `lib/og.tsx`: the share image design, used by the home, tool and guide pages
+- Themes: light (default) and dark are color tokens in `app/globals.css` (`html[data-theme="dark"]` swaps them); `lib/theme.ts` saves the choice (light, dark or auto) and `lib/themeScript.ts` applies it before first paint
 
 Set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` to verify the site in Google Search Console, then submit `/sitemap.xml` there.
 

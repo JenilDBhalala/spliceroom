@@ -7,6 +7,7 @@ import { placeholderImage } from "./placeholder";
 export const W = 1080;
 export const FRAMES: Record<PostSize, Frame> = {
   portrait: { W, H: 1350 },
+  tall: { W, H: 1440 },
   square: { W, H: 1080 },
   story: { W, H: 1920 },
 };

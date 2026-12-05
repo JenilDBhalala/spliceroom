@@ -36,7 +36,7 @@ export default function BottomSheet({ title, snap, onSnap, onClose, children }: 
   return (
     <section
       aria-label={title}
-      className="flex min-h-0 flex-none flex-col rounded-t-2xl border-t border-line bg-panel shadow-[0_-12px_40px_rgba(0,0,0,.45)] transition-[height] duration-200 ease-out data-[dragging=true]:transition-none"
+      className="flex min-h-0 flex-none flex-col rounded-t-2xl border-t border-line bg-panel shadow-[0_-12px_40px_rgba(0,0,0,.14)] transition-[height] duration-200 ease-out data-[dragging=true]:transition-none"
       data-dragging={live !== null}
       style={{ height: live ?? (snap === "half" ? "42dvh" : "max(42dvh, calc(100dvh - 290px))") }}
     >
@@ -58,7 +58,7 @@ export default function BottomSheet({ title, snap, onSnap, onClose, children }: 
       >
         <span aria-hidden className="h-1.5 w-10 rounded-full bg-line" />
         <div className="flex w-full items-center justify-between px-4">
-          <h2 className="m-0 font-display text-xl leading-none tracking-[.02em] uppercase">{title}</h2>
+          <h2 className="m-0 font-[family-name:var(--font-dm-sans)] font-semibold tracking-[-0.02em] text-lg leading-tight">{title}</h2>
           <button
             type="button"
             aria-label="Close"

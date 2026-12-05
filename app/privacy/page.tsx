@@ -37,8 +37,8 @@ export default function PrivacyPage() {
       <p>
         So your work is still there when you come back, {SITE_NAME} saves it in your browser&rsquo;s own storage on your device (IndexedDB and
         localStorage). This includes the text, photos and settings of your posts, your brand details (page name, logo, profile picture), the
-        post size you chose, the posts you keep under &ldquo;My posts&rdquo;, and your cookie choice. This data is never sent to us. You can delete it at any time by clearing this site&rsquo;s
-        data in your browser settings, or by using &ldquo;Start over&rdquo; in a template.
+        post size you chose, the posts you keep under &ldquo;My posts&rdquo;, your light or dark theme choice, your cookie choice, and an offline copy of the app&rsquo;s pages so it opens without a connection. This data is never sent to us. You can delete it at any time by clearing this site&rsquo;s
+        data in your browser settings, with &ldquo;Delete all my data&rdquo; under My page, or by using &ldquo;Start over&rdquo; in a template.
       </p>
 
       <h2>2. Analytics (Google Analytics)</h2>
@@ -51,8 +51,8 @@ export default function PrivacyPage() {
         <li>device and browser type, screen size and language;</li>
         <li>approximate location (country and city), which Google derives from your IP address. Google Analytics 4 does not store IP addresses;</li>
         <li>
-          a few events from the app: which template you choose, and when you download, copy, save or reopen a post (the template, post
-          size, image quality and file type, never the image or its text).
+          a few events from the app: which template or example post you open, and when you download, copy, save or reopen a post (the
+          template, post size, image quality and file type, never the image or its text).
         </li>
       </ul>
       <p>

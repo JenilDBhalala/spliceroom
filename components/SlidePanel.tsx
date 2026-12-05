@@ -31,29 +31,29 @@ const TITLES: Record<SlideKind, string> = {
   hlCover: "Headline cover",
   hlClean: "Clean photo",
   listCover: "List cover",
-  listItem: "Movie card",
-  newsCover: "News cover",
+  listItem: "List item",
+  newsCover: "Story cover",
   newsStory: "Story slide",
-  lessonsCover: "Lessons cover",
-  lessonItem: "Lesson",
+  lessonsCover: "Tips cover",
+  lessonItem: "Tip",
   timeline: "Timeline",
-  poster: "Movie poster",
+  poster: "Movie-style poster",
   meme: "Meme",
   tweet: "Tweet / X post",
   quote: "Quote",
   compare: "Comparison",
   follow: "Follow card",
-  scene: "Movie scene",
+  scene: "Subtitle meme",
 };
 
 /** Slides where the text style only reaches the cover, so the section says so. */
 const STYLE_NOTES: Partial<Record<SlideKind, string>> = {
   hlClean: "Applies to the headline on the cover.",
-  listItem: "Applies to the cover headline and highlight color. Each movie picks its own title font above.",
+  listItem: "Applies to the cover headline and highlight color. Each item picks its own title font above.",
   newsStory: "Applies to the cover headline and highlight color.",
-  timeline: "Applies to the movie titles.",
+  timeline: "Applies to the row titles.",
   tweet: "Applies to the post text.",
-  scene: "Applies to the caption above the still. Tap the subtitle on the post for its own font and color.",
+  scene: "Applies to the caption above the photo. Tap the subtitle on the post for its own font and color.",
 };
 
 /** Which text style the current slide edits (null on the blank canvas, where each layer has its own). */

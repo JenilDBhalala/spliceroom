@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import ConsentBanner from "@/components/ConsentBanner";
 import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent";
 import { GA_ID, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { THEME_SCRIPT } from "@/lib/themeScript";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -32,7 +33,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d0f0d",
+  // Light by default; lib/theme.ts switches it with the theme.
+  themeColor: "#faf8f4",
   // Lets the layout pad around notches with env(safe-area-inset-*).
   viewportFit: "cover",
 };
@@ -42,8 +44,13 @@ const analytics = Boolean(GA_ID) && process.env.NODE_ENV === "production";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVariables} h-full`}>
+    // suppressHydrationWarning: the theme script sets data-theme on <html> before React loads.
+    <html lang="en" className={`${fontVariables} h-full`} suppressHydrationWarning>
       <body className="h-full">
+        {/* The saved theme, applied before first paint so the page never flashes the other one. */}
+        <Script id="theme" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
         {children}
         {GA_ID && <ConsentBanner />}
         {/* Consent defaults must be set before Google Analytics loads. */}

@@ -11,9 +11,9 @@ const BG = "#0d0f0d";
 
 /** Mini post cards on the right, hinting at the templates. */
 const CARDS = [
-  { label: "MEME", top: "WHEN THE TRAILER", bg: "linear-gradient(160deg,#2f5d4f,#1b1f2e)", rotate: -7, y: 40 },
-  { label: "POSTER", top: "DEAD POETS SOCIETY", bg: "linear-gradient(160deg,#6b5326,#141414)", rotate: 0, y: 0 },
-  { label: "QUOTE", top: "CARPE DIEM. SEIZE THE DAY", bg: "linear-gradient(160deg,#0f2027,#2c5364)", rotate: 7, y: 40 },
+  { label: "MEME", top: "ME: JUST ONE MORE EPISODE", bg: "linear-gradient(160deg,#2f5d4f,#1b1f2e)", rotate: -7, y: 40 },
+  { label: "TOP LIST", top: "TOP 3 WEEKEND TRIPS", bg: "linear-gradient(160deg,#6b5326,#141414)", rotate: 0, y: 0 },
+  { label: "QUOTE", top: "START SMALL. START TODAY.", bg: "linear-gradient(160deg,#0f2027,#2c5364)", rotate: 7, y: 40 },
 ];
 
 /** The 1200 × 630 share card: logo, a headline and a line under it, with sample posts on the right. */

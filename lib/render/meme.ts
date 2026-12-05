@@ -96,17 +96,18 @@ export function watermark(ctx: Ctx, brand: Brand, { W, H }: Frame, corner: "left
   const as = brand.markAs ?? (logo ? "logo" : "handle");
   const x = corner === "right" ? W - 28 : 28;
   if (as === "logo" && logo) {
-    const sc = Math.min(220 / logo.naturalWidth, 56 / logo.naturalHeight);
+    const sc = Math.min(200 / logo.naturalWidth, 40 / logo.naturalHeight);
     const [w, h] = [logo.naturalWidth * sc, logo.naturalHeight * sc];
     const left = corner === "right" ? x - w : x;
-    movable(ctx, "watermark", { x: left, y: H - 24 - h, w, h }, () => {
+    movable(ctx, "watermark", { x: left, y: H - 14 - h, w, h }, () => {
       shadowOn(ctx, 8);
-      ctx.drawImage(logo, left, H - 24 - h, w, h);
+      ctx.drawImage(logo, left, H - 14 - h, w, h);
       shadowOff(ctx);
     });
     return;
   }
   if (!brand.name) return;
   const text = as === "name" ? brand.name : `@${brand.name}`;
-  styledLine(ctx, "watermark", text, { font: "Archivo", weight: 600, color: "rgba(255,255,255,.75)" }, 28, x, H - 28, corner, 8);
+  // Low in the corner, below every template's bottom text (which keeps 40px clear of the edge).
+  styledLine(ctx, "watermark", text, { font: "Archivo", weight: 600, color: "rgba(255,255,255,.75)" }, 24, x, H - 16, corner, 8);
 }

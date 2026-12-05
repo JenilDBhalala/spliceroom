@@ -1,5 +1,5 @@
 import { useEditor } from "@/lib/store";
-import { SIZE_OPTIONS } from "@/lib/templates";
+import { SIZE_ICONS, SIZE_OPTIONS } from "@/lib/templates";
 
 /** 4:5 / 1:1 / 9:16 switch. The icon's shape mirrors the ratio. */
 export default function SizePicker() {
@@ -20,7 +20,7 @@ export default function SizePicker() {
           <i
             aria-hidden
             className="inline-block rounded-[2px] border-[1.5px] border-current"
-            style={o.id === "portrait" ? { width: 10, height: 12.5 } : o.id === "square" ? { width: 11, height: 11 } : { width: 8, height: 14 }}
+            style={{ width: SIZE_ICONS[o.id][0], height: SIZE_ICONS[o.id][1] }}
           />
           {o.label}
         </button>

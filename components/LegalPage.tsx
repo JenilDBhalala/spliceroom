@@ -7,10 +7,10 @@ import { SiteFooter } from "./SiteChrome";
 /** Readable single-column page for the Privacy Policy and Terms. */
 export default function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-bg">
+    <div className="site min-h-dvh bg-bg">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 pt-[max(14px,env(safe-area-inset-top,0px))] pb-3.5">
-          <Link href="/" className="flex items-center gap-2 font-display text-2xl leading-none tracking-[.03em] uppercase">
+          <Link href="/" className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.02em]">
             <LogoMark className="size-7" id="legal-logo" />
             {SITE_NAME}
           </Link>

@@ -33,7 +33,7 @@ function Cover() {
       <ImageSlot label="Cover photo" path={[...P, "img"]} />
       {design === "photo" && (
         <>
-          <ImageSlot label="Round inset photo" path={[...P, "inset"]} tip="Usually the real person behind the character." />
+          <ImageSlot label="Round inset photo" path={[...P, "inset"]} tip="e.g. a face, a logo or a product." />
           <Toggle label="Show round inset" checked={insetOn} onChange={setInsetOn} />
         </>
       )}

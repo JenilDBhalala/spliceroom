@@ -43,10 +43,28 @@ const dmSerif = localFont({ preload: false, src: "./fonts/DMSerifDisplay-latin.w
 const pixel = localFont({ preload: false, src: "./fonts/PressStart2P-latin.woff2", weight: "400", variable: "--font-pixel" });
 const creepster = localFont({ preload: false, src: "./fonts/Creepster-latin.woff2", weight: "400", variable: "--font-creepster" });
 const grotesk = localFont({ preload: false, src: "./fonts/SpaceGrotesk-latin.woff2", weight: "300 700", variable: "--font-grotesk" });
+// Added from 2026's most-recommended social fonts.
+const inter = localFont({ preload: false, src: "./fonts/Inter-latin.woff2", weight: "100 900", variable: "--font-inter" });
+// Preloaded: it is the website pages' own font.
+const dmSans = localFont({ src: "./fonts/DMSans-latin.woff2", weight: "100 1000", variable: "--font-dm-sans" });
+const outfit = localFont({ preload: false, src: "./fonts/Outfit-latin.woff2", weight: "100 900", variable: "--font-outfit" });
+const bricolage = localFont({ preload: false, src: "./fonts/BricolageGrotesque-latin.woff2", weight: "200 800", variable: "--font-bricolage" });
+const instrument = localFont({ preload: false, src: "./fonts/InstrumentSerif-latin.woff2", weight: "400", variable: "--font-instrument" });
+const fraunces = localFont({ preload: false, src: "./fonts/Fraunces-latin.woff2", weight: "100 900", variable: "--font-fraunces" });
+const shrikhand = localFont({ preload: false, src: "./fonts/Shrikhand-latin.woff2", weight: "400", variable: "--font-shrikhand" });
+// Two files, Latin and Devanagari, so Hindi and English text both use it.
+const baloo = localFont({
+  preload: false,
+  src: [
+    { path: "./fonts/Baloo2-devanagari.woff2", weight: "400 800" },
+    { path: "./fonts/Baloo2-latin.woff2", weight: "400 800" },
+  ],
+  variable: "--font-baloo",
+});
 
 const ALL = {
   montserrat, anton, bebas, cinzel, archivo, playfair, oswald, poppins, archivoBlack, bangers, marker, caveat, pacifico, lobster, dancing,
-  courier, abril, dmSerif, pixel, creepster, grotesk,
+  courier, abril, dmSerif, pixel, creepster, grotesk, inter, dmSans, outfit, bricolage, instrument, fraunces, shrikhand, baloo,
 } satisfies Record<FamilyId, { variable: string; style: { fontFamily: string } }>;
 
 export const fontVariables = Object.values(ALL).map((f) => f.variable).join(" ");

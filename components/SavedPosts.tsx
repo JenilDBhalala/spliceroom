@@ -11,7 +11,7 @@ const when = (at: number) => {
   return today ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 };
 
-/** "My posts" at the top of the template picker: saved copies to reopen, and a button to save the current one. */
+/** The picker's "My posts" tab: saved copies to reopen or delete, and a button to save the current one. */
 export default function SavedPosts({ onDone }: { onDone: () => void }) {
   const { list, loaded } = useSaved();
   const [busy, setBusy] = useState(false);
@@ -37,23 +37,21 @@ export default function SavedPosts({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <section aria-labelledby="my-posts" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h3 id="my-posts" className="m-0 text-[11px] font-bold tracking-[.12em] text-muted uppercase">
-          My posts
-        </h3>
-        <button type="button" className="btn btn-small min-h-9" disabled={busy} onClick={save}>
+    <section aria-label="My posts" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-raise px-4 py-3">
+        <span className="text-[13px] text-muted">Keep a copy of what you&rsquo;re working on now, to come back to later.</span>
+        <button type="button" className="btn btn-small btn-primary min-h-9" disabled={busy} onClick={save}>
           {busy ? "Saving…" : "Save this post"}
         </button>
       </div>
       {list.length === 0 ? (
-        <p className="m-0 rounded-xl border border-dashed border-line px-4 py-3 text-[12.5px] text-muted">
-          Posts you download are kept here on this device, so you can open them again later.
+        <p className="m-0 rounded-xl border border-dashed border-line px-4 py-8 text-center text-[13px] text-muted">
+          Nothing here yet. Every post you download is kept here automatically.
         </p>
       ) : (
-        <ul className="m-0 flex list-none gap-3 overflow-x-auto p-0 pb-1">
+        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-4 lg:grid-cols-6">
           {list.map((p) => (
-            <li key={p.id} className="relative w-[104px] flex-none">
+            <li key={p.id} className="relative">
               <button
                 type="button"
                 onClick={() => void open(p)}
@@ -61,7 +59,7 @@ export default function SavedPosts({ onDone }: { onDone: () => void }) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL; nothing for next/image to optimize */}
                 <img src={p.thumb} alt="" className="block w-full rounded-md bg-black" />
-                <span className="truncate px-0.5 text-[11.5px] font-semibold">{templateInfo(p.fmt).name}</span>
+                <span className="truncate px-0.5 text-[12px] font-semibold">{templateInfo(p.fmt).name}</span>
                 <span className="px-0.5 pb-0.5 text-[11px] text-muted">{when(p.at)}</span>
               </button>
               <button

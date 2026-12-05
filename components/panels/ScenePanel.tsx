@@ -25,10 +25,10 @@ export default function ScenePanel() {
   const [caption, setCaption] = useField<string>(P, "caption");
   return (
     <>
-      <ImageSlot label="Movie still" path={[...P, "img"]} />
+      <ImageSlot label="Photo" path={[...P, "img"]} />
       <Segmented<ScenePost["bars"]> label="Black bars" value={bars} options={BARS} onChange={setBars} />
       <Group title="Subtitle">
-        <TextField edits="scene.subtitle" label="Subtitle" area value={subtitle} onChange={setSubtitle} tip="One or two short lines, like the movie's subtitles. Empty hides it." />
+        <TextField edits="scene.subtitle" label="Subtitle" area value={subtitle} onChange={setSubtitle} tip="One or two short lines, like subtitles in a film. Empty hides it." />
         <Segmented<ScenePost["subColor"]> label="Color" value={subColor} options={COLORS} onChange={setSubColor} />
         <Toggle label="Italic" checked={italic} onChange={setItalic} />
       </Group>

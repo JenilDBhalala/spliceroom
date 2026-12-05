@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { Brand } from "@/types/post";
 import { useConsentAnswered } from "@/lib/useConsentAnswered";
 import { isFirstVisit, opensPicker, useEditor, useSlides } from "@/lib/store";
-import { SIZE_OPTIONS, templateInfo } from "@/lib/templates";
+import { SIZE_ICONS, SIZE_OPTIONS, templateInfo } from "@/lib/templates";
 import { useInstallPrompt } from "@/lib/useInstallPrompt";
 import Segmented from "@/components/fields/Segmented";
 import LogoMark from "@/components/LogoMark";
@@ -68,7 +68,7 @@ export default function MobileShell() {
         <Link href="/" aria-label="Spliceroom home" className="flex-none">
           <LogoMark className="size-8" id="m-logo" />
         </Link>
-        <h1 className="sr-only">Spliceroom meme, poster and Instagram post maker</h1>
+        <h1 className="sr-only">Spliceroom meme and Instagram post maker</h1>
         <button
           type="button"
           onClick={() => setPicking(true)}
@@ -126,7 +126,7 @@ export default function MobileShell() {
           {tab === "edit" && <SlideFields withStyle={false} />}
           {tab === "style" && style.key && <StyleSection key={style.key} postKey={style.key} note={style.note} flat />}
           {tab === "size" && <SizeSheet />}
-          {tab === "brand" && <BrandPanel onDone={() => setTab(null)} />}
+          {tab === "brand" && <BrandPanel inSheet />}
         </BottomSheet>
       )}
 
@@ -171,7 +171,7 @@ function SizeSheet() {
   const update = useEditor((s) => s.update);
   return (
     <>
-      <div role="radiogroup" aria-label="Post size" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Post size" className="grid grid-cols-4 gap-2">
         {SIZE_OPTIONS.map((o) => (
           <button
             key={o.id}
@@ -187,7 +187,7 @@ function SizeSheet() {
             <i
               aria-hidden
               className="block rounded-[3px] border-2 border-current text-muted"
-              style={o.id === "portrait" ? { width: 28, height: 35 } : o.id === "square" ? { width: 32, height: 32 } : { width: 22, height: 39 }}
+              style={{ width: SIZE_ICONS[o.id][0] * 2.8, height: SIZE_ICONS[o.id][1] * 2.8 }}
             />
             <span className="text-base font-semibold tabular-nums">{o.label}</span>
             <span className="text-center text-[11px] leading-tight text-muted">{o.hint.split(" · ")[0]}</span>

@@ -25,12 +25,12 @@ export const slot = (label: string, opts: { noPH?: boolean } = {}): ImageSlot =>
 });
 const logoSlot = () => slot("title logo", { noPH: true });
 
-const listItem = (label: string, rest: Partial<ListItem> = {}): ListItem => ({
+export const listItem = (label: string, rest: Partial<ListItem> = {}): ListItem => ({
   id: nextId(), img: slot(label), logo: logoSlot(), title: "", font: "Montserrat", color: "#ffffff", rating: "", showRating: true, ...rest,
 });
 export const story = (label: string, text = ""): Story => ({ id: nextId(), img: slot(label), text });
-const lesson = (label: string, title = "", text = ""): Lesson => ({ id: nextId(), img: slot(label), title, text });
-const row = (label: string, title = "", year = ""): TimelineRow => ({ id: nextId(), img: slot(label), logo: logoSlot(), title, year });
+export const lesson = (label: string, title = "", text = ""): Lesson => ({ id: nextId(), img: slot(label), title, text });
+export const row = (label: string, title = "", year = ""): TimelineRow => ({ id: nextId(), img: slot(label), logo: logoSlot(), title, year });
 
 /* ---------- defaults (same opening state as the reference) ---------- */
 
@@ -44,9 +44,9 @@ export const defaultBrand = (): Brand => ({
   posts: "1,240",
   followers: "86.4K",
   following: "112",
-  bio: "▷ Daily cinema news, lists and trivia\n✉ hello@yourpage.com\n⇩ New post every day",
+  bio: "▷ Daily memes, tips and lists\n✉ hello@yourpage.com\n⇩ New post every day",
   link: "linktr.ee/yourpage",
-  cta: "If you love movies and want to keep up with the latest cinema news, you should follow us right now",
+  cta: "Liked this? Follow for *a new post every day*",
   exportScale: 2,
 });
 
@@ -151,7 +151,7 @@ export const CANVAS_PRESETS: { id: string; name: string; make: () => CustomPost 
       canvas({
         layers: [
           textLayer({ y: 0.11, text: "When you finally" }),
-          textLayer({ y: 0.89, text: "understand the *ending*" }),
+          textLayer({ y: 0.89, text: "understand the *assignment*" }),
         ],
       }),
   },
@@ -163,7 +163,7 @@ export const CANVAS_PRESETS: { id: string; name: string; make: () => CustomPost 
         bg: "color",
         bgColor: "#ffffff",
         layers: [
-          textLayer({ ...plain, y: 0.12, text: "Me pretending I understood Tenet the first time", font: "Archivo", size: 58, color: "#111111", align: "left", width: 0.88 }),
+          textLayer({ ...plain, y: 0.12, text: "Me pretending I read the whole group chat", font: "Archivo", size: 58, color: "#111111", align: "left", width: 0.88 }),
           imageLayer("meme photo", { y: 0.62, w: 1, crop: "square", shape: "rect" }),
         ],
       }),
@@ -177,8 +177,8 @@ export const CANVAS_PRESETS: { id: string; name: string; make: () => CustomPost 
         bgColor: "#000000",
         layers: [
           imageLayer("photo", { y: 0.38, w: 0.8, crop: "wide", shape: "rect", border: true }),
-          textLayer({ ...plain, y: 0.75, text: "Plot twist", font: "DM Serif Display", size: 120, caps: true }),
-          textLayer({ ...plain, y: 0.85, text: "Sometimes the villain was right all along.", font: "Archivo", size: 40, color: "#d6d6d6" }),
+          textLayer({ ...plain, y: 0.75, text: "Monday", font: "DM Serif Display", size: 120, caps: true }),
+          textLayer({ ...plain, y: 0.85, text: "It comes back every week, no matter what you do.", font: "Archivo", size: 40, color: "#d6d6d6" }),
         ],
       }),
   },
@@ -192,21 +192,21 @@ export const CANVAS_PRESETS: { id: string; name: string; make: () => CustomPost 
         layers: [
           imageLayer("top photo", { x: 0.26, y: 0.27, w: 0.5, crop: "square", shape: "rect" }),
           imageLayer("bottom photo", { x: 0.26, y: 0.73, w: 0.5, crop: "square", shape: "rect" }),
-          textLayer({ ...plain, x: 0.76, y: 0.27, text: "Reading the book", font: "Archivo", size: 56, color: "#111111", width: 0.42 }),
-          textLayer({ ...plain, x: 0.76, y: 0.73, text: "Waiting 3 years for the *movie*", font: "Archivo", size: 56, color: "#111111", width: 0.42 }),
+          textLayer({ ...plain, x: 0.76, y: 0.27, text: "Making the plan", font: "Archivo", size: 56, color: "#111111", width: 0.42 }),
+          textLayer({ ...plain, x: 0.76, y: 0.73, text: "Following *the plan*", font: "Archivo", size: 56, color: "#111111", width: 0.42 }),
         ],
       }),
   },
   {
     id: "title-card",
-    name: "Movie title card",
+    name: "Title card",
     make: () =>
       canvas({
         darken: 0.35,
         layers: [
-          textLayer({ y: 0.08, text: "A Christopher Nolan film", font: "Oswald", size: 40, effect: "none" }),
-          textLayer({ y: 0.74, text: "Interstellar", font: "Bebas Neue", size: 210, effect: "shadow", effectColor: "#000000" }),
-          textLayer({ ...plain, y: 0.88, text: "Mankind was born on Earth. It was never meant to die here.", font: "Archivo", size: 38, color: "#e6e6e6", width: 0.8 }),
+          textLayer({ y: 0.08, text: "A weekend away", font: "Oswald", size: 40, effect: "none" }),
+          textLayer({ y: 0.74, text: "Road trip", font: "Bebas Neue", size: 210, effect: "shadow", effectColor: "#000000" }),
+          textLayer({ ...plain, y: 0.88, text: "Three friends, one car and absolutely no plan.", font: "Archivo", size: 38, color: "#e6e6e6", width: 0.8 }),
         ],
       }),
   },
@@ -217,8 +217,8 @@ export const CANVAS_PRESETS: { id: string; name: string; make: () => CustomPost 
       canvas({
         bg: "gradient",
         layers: [
-          textLayer({ ...plain, y: 0.45, text: "Make your lives extraordinary", font: "Pacifico", size: 100, width: 0.84 }),
-          textLayer({ ...plain, y: 0.66, text: "John Keating", font: "Oswald", size: 40, caps: true, color: "#bafeb8" }),
+          textLayer({ ...plain, y: 0.45, text: "Start small. Start today.", font: "Pacifico", size: 100, width: 0.84 }),
+          textLayer({ ...plain, y: 0.66, text: "Daily reminder", font: "Oswald", size: 40, caps: true, color: "#bafeb8" }),
         ],
       }),
   },
@@ -229,7 +229,7 @@ export const defaultPosts = (): Posts => ({
     style: DEFAULT_STYLES.headline,
     img: slot("photo"),
     cleanAdj: { zoom: 1, ox: 0, oy: 0 },
-    text: "David Fincher hid a Starbucks cup in *almost every scene* of Fight Club.",
+    text: "Our second store opens *this Saturday*. First 50 visitors get a free gift.",
     logo: true,
     swipe: true,
     clean: true,
@@ -238,13 +238,14 @@ export const defaultPosts = (): Posts => ({
     style: DEFAULT_STYLES.list,
     panels: [slot("panel 1"), slot("panel 2"), slot("panel 3")],
     panelCount: 3,
-    text: "Every major video game adaptation",
+    text: "Top 3 *weekend trips* you can plan tonight",
     swipe: true,
     follow: false,
+    ratingKind: "stars",
     items: [
-      listItem("movie 1", { title: "Fallout", rating: "8.3" }),
-      listItem("movie 2", { title: "THE LAST OF US", font: "Bebas Neue", rating: "8.6" }),
-      listItem("movie 3", { title: "Warcraft", font: "Cinzel", color: "#d9d9d9", rating: "6.7" }),
+      listItem("pick 1", { title: "Mountain cabin", rating: "4.8" }),
+      listItem("pick 2", { title: "BEACH TOWN", font: "Bebas Neue", rating: "4.6" }),
+      listItem("pick 3", { title: "City break", font: "Cinzel", color: "#d9d9d9", rating: "4.3" }),
     ],
   },
   news: {
@@ -252,21 +253,21 @@ export const defaultPosts = (): Posts => ({
     img: slot("cover photo"),
     inset: slot("inset photo"),
     insetOn: true,
-    text: "The Odyssey\nwas shot entirely\non IMAX\nfilm cameras",
+    text: "We just hit\n10,000\nfollowers.\nThank you",
     swipe: true,
     follow: true,
     stories: [
-      story("story 1", "Christopher Nolan shot every scene with IMAX 70mm film cameras.\n\nNo feature film had been made that way before."),
-      story("story 2", '"*It was the only way* to put the audience inside the myth."\n\nNolan, on choosing the format.'),
+      story("story 1", "One year ago this page had *12 followers*.\n\nToday there are 10,000 of you. We read every comment."),
+      story("story 2", "What's next: more posts, *more of what you love*, and a giveaway this week.\n\nTurn on notifications so you don't miss it."),
     ],
   },
   timeline: {
     style: DEFAULT_STYLES.timeline,
     rows: [
-      row("row 1", "The Mummy", "1999"),
-      row("row 2", "The Mummy Returns", "2001"),
-      row("row 3", "Tomb of the Dragon Emperor", "2008"),
-      row("row 4", "The Mummy", "2027"),
+      row("row 1", "Started the page", "2022"),
+      row("row 2", "First 1,000 followers", "2023"),
+      row("row 3", "First brand deal", "2025"),
+      row("row 4", "Our own shop", "2026"),
     ],
   },
   // After timeline so earlier formats keep the reference's placeholder seeds.
@@ -275,37 +276,37 @@ export const defaultPosts = (): Posts => ({
     img: slot("cover photo"),
     logo: logoSlot(),
     kicker: "Lessons I learned from",
-    title: "Dead Poets Society",
+    title: "Running my *first marathon*",
     brandLogo: true,
     swipe: true,
     numbers: "small",
     follow: true,
     lessons: [
-      lesson("lesson 1", "Seize the day", '"Carpe diem. Seize the day, boys. *Make your lives extraordinary.*"\n\nStop waiting for the perfect moment. It is not coming.'),
-      lesson("lesson 2", "Look at things differently", "Keating has his students stand on the desk to see the room from above. *Change your angle* and the same problem looks new."),
-      lesson("lesson 3", "Words can change the world", "Poetry, beauty, romance, love: these are *what we stay alive for*. Read widely and say what you mean."),
-      lesson("lesson 4", "Find your own voice", "The longer you wait to *think for yourself*, the harder it gets. Do not let the crowd choose your path."),
+      lesson("lesson 1", "Start slower than you want", "The first miles feel easy, and that is the trap. *Hold back early* and you will still have legs at the end."),
+      lesson("lesson 2", "Consistency beats intensity", "Three easy runs a week did more than one hard one. *Show up often*, even when it is short."),
+      lesson("lesson 3", "Rest is part of the plan", "Rest days are when you actually get stronger. *Skipping them* is how most injuries start."),
+      lesson("lesson 4", "Celebrate the small wins", "First 5K, first 10K, first long run in the rain. *Every one counts*, so write them down."),
     ],
   },
   poster: {
     style: DEFAULT_STYLES.poster,
     img: slot("poster photo"),
     logo: logoSlot(),
-    top: "Robin Williams",
-    tagline: "He was their inspiration. He made their lives *extraordinary*.",
-    title: "Dead Poets Society",
-    date: "In cinemas June 2",
+    top: "Alex · Sam · Jordan",
+    tagline: "Three friends. One car. *No plan at all*.",
+    title: "The Road Trip",
+    date: "Coming this summer",
     credits:
-      "Touchstone Pictures presents in association with Silver Screen Partners IV a Steven Haft production a Peter Weir film Robin Williams Dead Poets Society written by Tom Schulman directed by Peter Weir",
+      "A friends production in association with the group chat a weekend away starring Alex Sam and Jordan written by everyone at once directed by whoever had the car keys",
   },
   meme: {
     style: DEFAULT_STYLES.meme,
     mode: "classic",
     bar: "light",
     img: slot("meme photo"),
-    top: "When the trailer",
-    bottom: "shows the *whole movie*",
-    caption: "Me explaining the ending of Inception to people who did not ask",
+    top: "Me: I'll just check my phone",
+    bottom: "*3 hours later*",
+    caption: "Me telling everyone I'm going to bed early, then finding a new show",
     watermark: true,
   },
   tweet: {
@@ -313,11 +314,11 @@ export const defaultPosts = (): Posts => ({
     theme: "dark",
     background: TWEET_THEMES.dark.background,
     useBrand: true,
-    name: "Movie Buff",
-    handle: "moviebuff",
+    name: "Your Name",
+    handle: "yourname",
     avatar: slot("avatar", { noPH: true }),
     verified: false,
-    text: "Dead Poets Society came out in 1989 and it still teaches more about life than *most of school did*.",
+    text: "Nobody talks about how good it feels to finish your whole to-do list *before lunch*.",
     img: slot("post image"),
     showImage: true,
     imgShape: "auto",
@@ -329,19 +330,19 @@ export const defaultPosts = (): Posts => ({
     img: slot("quote photo"),
     usePhoto: true,
     background: "#111311",
-    quote: "No matter what anybody tells you, *words and ideas* can change the world.",
-    author: "John Keating",
-    source: "Dead Poets Society (1989)",
+    quote: "Small steps every day add up to *big changes*.",
+    author: "Daily reminder",
+    source: "",
     watermark: true,
   },
   compare: {
     style: DEFAULT_STYLES.compare,
     layout: "side",
-    headline: "Which one is *better*?",
+    headline: "Which one are *you*?",
     left: slot("left photo"),
     right: slot("right photo"),
-    leftLabel: "Original",
-    rightLabel: "Remake",
+    leftLabel: "Expectation",
+    rightLabel: "Reality",
     vs: true,
   },
   follow: { style: DEFAULT_STYLES.follow },
@@ -349,12 +350,12 @@ export const defaultPosts = (): Posts => ({
   custom: CANVAS_PRESETS[0].make(),
   scene: {
     style: DEFAULT_STYLES.scene,
-    img: slot("movie still"),
+    img: slot("scene photo"),
     bars: "wide",
-    subtitle: "I told you this movie would change your life.",
+    subtitle: "I'm not arguing. I'm just explaining why I'm right.",
     subColor: "yellow",
     italic: false,
-    caption: "POV: you finally watched the movie everyone told you about",
+    caption: "POV: someone asks for your honest opinion",
     watermark: true,
   },
 });
@@ -468,6 +469,17 @@ export const isFirstVisit = () => firstVisit;
 /** Open the template picker on load: a first visit that didn't come from a link naming the template. */
 export const opensPicker = () => firstVisit && !linked;
 
+let linkedIdea: { id: string; text: { top?: string; bottom?: string } } | null = null;
+/**
+ * The example post a link asked for (`?idea=`), once: the editor opens it after saved work loads, so it
+ * can be undone. `top` and `bottom` carry words typed on the home page into a meme example.
+ */
+export const takeLinkedIdea = () => {
+  const idea = linkedIdea;
+  linkedIdea = null;
+  return idea;
+};
+
 /**
  * `/create?t=meme&size=story` (the tool pages' buttons) opens on that template and size.
  * The params are then dropped from the address, so a reload keeps whatever was picked since.
@@ -477,7 +489,17 @@ function applyLink(s: EditorState): EditorState {
   const q = new URLSearchParams(location.search);
   const t = q.get("t");
   const size = q.get("size");
-  if (t === null && size === null) return s;
+  const idea = q.get("idea");
+  if (t === null && size === null && idea === null) return s;
+  if (idea) {
+    const text: { top?: string; bottom?: string } = {};
+    for (const k of ["top", "bottom"] as const) {
+      const v = q.get(k);
+      if (v !== null) text[k] = v.slice(0, 140);
+    }
+    linkedIdea = { id: idea, text };
+    linked = true;
+  }
   const next = { ...s };
   if (t && t in s.posts) {
     next.fmt = t as FormatId;
@@ -486,15 +508,26 @@ function applyLink(s: EditorState): EditorState {
   if (size && size in FRAMES) next.size = size as PostSize;
   q.delete("t");
   q.delete("size");
+  q.delete("idea");
+  q.delete("top");
+  q.delete("bottom");
   history.replaceState(history.state, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
   return next;
+}
+
+let stopped = false;
+/** No more saving this session: used when all data is deleted, so closing the tab can't write it back. */
+export function stopSaving() {
+  stopped = true;
+  clearTimeout(saveTimer);
+  pending = null;
 }
 
 async function flushSave() {
   clearTimeout(saveTimer);
   const value = pending;
   pending = null;
-  if (!value) return;
+  if (!value || stopped) return;
   try {
     await idbSet(DRAFT_KEY, value);
     try {
@@ -521,6 +554,7 @@ const draftStorage: PersistStorage<Persisted> = {
     }
   },
   setItem: (_name, value) => {
+    if (stopped) return;
     pending = value;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flushSave, 500);
@@ -672,7 +706,7 @@ export const useEditor = create<EditorState>()(
       },
       addListItem: () => {
         const items = get().posts.list.items;
-        get().update(["posts", "list"], { items: [...items, listItem(`movie ${items.length + 1}`)] });
+        get().update(["posts", "list"], { items: [...items, listItem(`pick ${items.length + 1}`)] });
         set({ sel: items.length + 1, mode: "slide" });
       },
       addStory: () => {

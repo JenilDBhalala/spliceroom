@@ -2,11 +2,12 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { canvasFamilies } from "@/app/fonts";
-import { MOD_KEY, onUndoKey } from "@/lib/history";
+import { MOD_KEY, onUndoKey, toastUndo } from "@/lib/history";
+import { openIdea } from "@/lib/ideaPosts";
 import { notifyRedraw } from "@/lib/images";
 import { fontFaces, setFontFamilies } from "@/lib/render/fonts";
 import { resetPlaceholders } from "@/lib/render/placeholder";
-import { useEditor } from "@/lib/store";
+import { takeLinkedIdea, useEditor } from "@/lib/store";
 import { useIsPhone } from "@/lib/useMediaQuery";
 import MobileShell from "./mobile/MobileShell";
 import Preview from "./Preview";
@@ -19,7 +20,6 @@ setFontFamilies(canvasFamilies);
 
 /** `onReady` fires once saved work has loaded and the editor is on screen. */
 export default function Editor({ onReady }: { onReady?: () => void }) {
-  const accent = useEditor((s) => s.brand.accent);
   const fmt = useEditor((s) => s.fmt);
   const phone = useIsPhone();
   // Saved work loads from IndexedDB asynchronously; wait so the sample content doesn't flash first.
@@ -43,10 +43,6 @@ export default function Editor({ onReady }: { onReady?: () => void }) {
     return () => removeEventListener("keydown", onUndoKey);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty("--color-accent", accent);
-  }, [accent]);
-
   // Canvas text needs the web fonts loaded first.
   useEffect(() => {
     Promise.all(fontFaces().map((f) => document.fonts.load(f).catch(() => {})))
@@ -60,6 +56,14 @@ export default function Editor({ onReady }: { onReady?: () => void }) {
   useEffect(() => {
     if (hydrated) onReady?.();
   }, [hydrated, onReady]);
+
+  // An example post from a link (/create?idea=…): opened after saved work loads, so Undo brings that work back.
+  useEffect(() => {
+    if (!hydrated) return;
+    const linked = takeLinkedIdea();
+    const title = linked && openIdea(linked.id, linked.text);
+    if (title) toastUndo(Object.keys(linked.text).length ? "Here's your meme. Add a photo and save it." : `Opened the "${title}" idea. Change anything you like.`);
+  }, [hydrated]);
 
   // The page's server-rendered intro stays visible until saved work is restored.
   if (!hydrated) return null;

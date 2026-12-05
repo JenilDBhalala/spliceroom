@@ -6,7 +6,7 @@ export const HIGHLIGHT_TIP = "Wrap words in *stars* to color them with your acce
 export function PanelHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-2.5">
-      <h2 className="m-0 font-display text-2xl leading-[1.1] tracking-[.02em] text-balance uppercase">{title}</h2>
+      <h2 className="m-0 font-[family-name:var(--font-dm-sans)] font-semibold tracking-[-0.02em] text-xl leading-tight text-balance">{title}</h2>
       {children}
     </div>
   );
@@ -29,7 +29,7 @@ export const Row = ({ children }: { children: ReactNode }) => <div className="fl
 
 export const Note = ({ children }: { children: ReactNode }) => <p className="m-0 text-[12.5px] text-muted">{children}</p>;
 
-/** Move earlier / later / delete buttons for list movies and news stories. */
+/** Move earlier / later / delete buttons for list items, tips and story slides. */
 export function OrderButtons({
   index, count, what, onMove, onDelete,
 }: {

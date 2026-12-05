@@ -55,7 +55,7 @@ export function slidesFor(fmt: FormatId, posts: Posts): Slide[] {
     const p = posts.list;
     return [
       one("listCover", "Cover"),
-      ...p.items.map((it, i) => one("listItem", it.title || `Movie ${i + 1}`, `listItem:${it.id}`, i)),
+      ...p.items.map((it, i) => one("listItem", it.title || `Pick ${i + 1}`, `listItem:${it.id}`, i)),
       ...(p.follow ? [one("follow", "Follow")] : []),
     ];
   }

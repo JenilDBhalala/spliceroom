@@ -100,7 +100,7 @@ function SaveChooser({ open, onShare, onFile, onClose }: { open: boolean; onShar
       className="m-0 mt-auto w-full max-w-none rounded-t-2xl border-t border-line bg-panel p-0 text-fg backdrop:bg-black/60 md:m-auto md:max-w-sm md:rounded-2xl md:border"
     >
       <div className="flex flex-col gap-3 px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
-        <h2 id="save-title" className="m-0 font-display text-xl leading-none tracking-[.02em] uppercase">
+        <h2 id="save-title" className="m-0 font-[family-name:var(--font-dm-sans)] font-semibold tracking-[-0.02em] text-lg leading-tight">
           Save your post
         </h2>
         <button type="button" autoFocus className={`${option} border-accent bg-accent text-on-accent`} onClick={onShare}>

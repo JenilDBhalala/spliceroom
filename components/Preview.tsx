@@ -264,7 +264,7 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
 
   return (
     <div
-      className={`${fit ? "preview-fit" : "preview"} relative max-w-full overflow-hidden rounded-md bg-black shadow-[0_18px_50px_rgba(0,0,0,.55)]`}
+      className={`${fit ? "preview-fit" : "preview"} relative max-w-full overflow-hidden rounded-md bg-black shadow-[0_18px_50px_rgba(0,0,0,.22)]`}
       style={{ aspectRatio: `${W} / ${H}`, "--ar": W / H } as React.CSSProperties}
     >
       <canvas

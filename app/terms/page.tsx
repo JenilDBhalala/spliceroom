@@ -4,7 +4,7 @@ import { CONTACT_EMAIL, OPERATOR, OPERATOR_COUNTRY, SITE_NAME } from "@/lib/site
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: `The terms for using ${SITE_NAME}, the free meme, poster and Instagram post maker.`,
+  description: `The terms for using ${SITE_NAME}, the free meme and Instagram post maker.`,
   alternates: { canonical: "/terms" },
 };
 
@@ -20,8 +20,8 @@ export default function TermsPage() {
 
       <h2>1. Using {SITE_NAME}</h2>
       <p>
-        {SITE_NAME} lets you make images, such as memes, posters, quote cards and post graphics, from templates in your browser. It is free and
-        needs no account. You may use it for personal and commercial purposes, as long as you follow these terms and the law.
+        {SITE_NAME} lets you make images, such as memes, carousels, quote cards, posters and other post graphics, in your browser, starting from
+        templates or ready-made example posts. It is free and needs no account. You may use it for personal and commercial purposes, as long as you follow these terms and the law.
       </p>
 
       <h2>2. Your content</h2>
@@ -51,13 +51,15 @@ export default function TermsPage() {
 
       <h2>4. Templates, fonts and names</h2>
       <p>
-        You may use the templates and the images you make with them freely, including on social media and for commercial work. The fonts in{" "}
+        You may use the templates, the example posts and the images you make with them freely, including on social media and for commercial
+        work. The fonts in{" "}
         {SITE_NAME} are open-source fonts licensed under the SIL Open Font License, which allows this use.
       </p>
       <p>
         {SITE_NAME} is an independent tool. It is not affiliated with, endorsed by or sponsored by Instagram, Meta, X (Twitter), IMDb or any film
-        studio. Their names are trademarks of their owners and are used only to describe the kinds of images you can make. The sample text and
-        placeholder images in the templates are examples; replace them with your own content.
+        studio. Their names are trademarks of their owners and are used only to describe the kinds of images you can make. The sample text,
+        example posts and placeholder images are illustrations we wrote; where an example mentions a real film, show or sport, it does so only
+        as an example and implies no connection. Replace them with your own content.
       </p>
 
       <h2>5. The service is provided &ldquo;as is&rdquo;</h2>

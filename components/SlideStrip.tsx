@@ -64,7 +64,7 @@ export default function SlideStrip() {
       ))}
       {fmt === "list" && (
         <button type="button" className={addClass} style={{ aspectRatio: `${W} / ${H}` }} onClick={addListItem}>
-          + Add movie
+          + Add item
         </button>
       )}
       {fmt === "news" && (

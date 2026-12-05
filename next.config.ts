@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/", has: [{ type: "query", key: "t" }], destination: "/create", permanent: false },
       { source: "/", has: [{ type: "query", key: "size" }], destination: "/create", permanent: false },
+      // The news page became the announcement page.
+      { source: "/movie-news-post-maker", destination: "/announcement-post-maker", permanent: true },
     ];
   },
   // The service worker must always be re-checked so app updates reach installed users.

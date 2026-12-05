@@ -83,7 +83,7 @@ export function listItem(ctx: Ctx, { brand, posts, frame }: RenderState, sl: Sli
   return [{ x: 0, y: 0, w: W, h: H, path: ["posts", "list", "items", i, "img"] }];
 }
 
-/** A movie's rating centered on cx, its top at y: IMDb badge, tomato score, stars, or the text as typed. */
+/** An item's rating centered on cx, its top at y: IMDb badge, tomato score, stars, or the text as typed. */
 function rating(ctx: Ctx, kind: NonNullable<ListPost["ratingKind"]>, value: string, cx: number, y: number) {
   const bh = 64;
   if (kind === "imdb") {

@@ -65,7 +65,7 @@ function makePH(seed: number, label: string) {
   g.fillStyle = "rgba(255,255,255,.55)";
   g.textAlign = "center";
   g.font = `700 34px ${F.archivo}, sans-serif`;
-  g.fillText("DROP A STILL HERE", 600, 330);
+  g.fillText("ADD A PHOTO HERE", 600, 330);
   g.font = `500 28px ${F.archivo}, sans-serif`;
   g.fillStyle = "rgba(255,255,255,.35)";
   g.fillText(label || "", 600, 375);

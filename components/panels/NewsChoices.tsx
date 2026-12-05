@@ -3,7 +3,6 @@ import type { NewsPost } from "@/types/post";
 import { renderSlide, slidesFor } from "@/lib/render";
 import { useEditor, useRenderState } from "@/lib/store";
 import { useRedrawTick } from "@/lib/useRedrawTick";
-import { Note } from "./ui";
 
 const P = ["posts", "news"] as const;
 const DESIGNS: [NonNullable<NewsPost["design"]>, string][] = [
@@ -34,11 +33,6 @@ export function DesignChoices() {
           </button>
         ))}
       </div>
-      <Note>
-        These photos come from the news articles and belong to their owners. For more, use official stills and posters the studio has shared,
-        or photos you have permission to use, and credit the source in your caption (e.g. &ldquo;Photo: Variety&rdquo;). A credit alone
-        isn&rsquo;t permission.
-      </Note>
     </div>
   );
 }

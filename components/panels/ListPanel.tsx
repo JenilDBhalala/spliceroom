@@ -11,16 +11,17 @@ import { Group, HIGHLIGHT_TIP, OrderButtons, Row } from "./ui";
 
 const P = ["posts", "list"] as const;
 const PANEL_COUNTS = [[2, "2 photos"], [3, "3 photos"], [4, "4 photos"]] as const;
+// Stars and text suit any list; the IMDb and tomato badges are for movie and TV lists.
 const RATING_KINDS = [
-  ["imdb", "IMDb"],
-  ["tomato", "🍅 %"],
   ["stars", "Stars"],
   ["text", "Text"],
+  ["imdb", "IMDb"],
+  ["tomato", "🍅 %"],
 ] as const;
 const RATING_LABEL = { imdb: "IMDb rating", tomato: "Tomato score (%)", stars: "Stars (out of 5, or 10)", text: "Rating text" } as const;
 
 export default function ListPanel({ slide }: { slide: Slide }) {
-  return slide.kind === "listItem" ? <MovieCard i={slide.i!} /> : <Cover />;
+  return slide.kind === "listItem" ? <ItemCard i={slide.i!} /> : <Cover />;
 }
 
 function Cover() {
@@ -44,7 +45,7 @@ function Cover() {
   );
 }
 
-function MovieCard({ i }: { i: number }) {
+function ItemCard({ i }: { i: number }) {
   const it = useEditor((s) => s.posts.list.items[i]) as ListItem | undefined;
   const count = useEditor((s) => s.posts.list.items.length);
   const ratingKind = useEditor((s) => s.posts.list.ratingKind ?? "imdb");
@@ -70,7 +71,7 @@ function MovieCard({ i }: { i: number }) {
       <ColorField label="Title color" value={it.color} onChange={(color) => set({ color })} />
       <Group title="Rating">
         <Segmented<NonNullable<ListPost["ratingKind"]>>
-          label="Rating style (every movie)"
+          label="Rating style (every slide)"
           value={ratingKind}
           options={RATING_KINDS}
           onChange={(k) => update(P, { ratingKind: k })}
@@ -81,7 +82,7 @@ function MovieCard({ i }: { i: number }) {
         <Toggle label="Show rating" checked={it.showRating} onChange={(showRating) => set({ showRating })} />
       </Group>
       <Group title="Order">
-        <OrderButtons index={i} count={count} what="movie" onMove={(d) => moveItem("list", i, d)} onDelete={() => deleteItem("list", i)} />
+        <OrderButtons index={i} count={count} what="item" onMove={(d) => moveItem("list", i, d)} onDelete={() => deleteItem("list", i)} />
       </Group>
     </>
   );

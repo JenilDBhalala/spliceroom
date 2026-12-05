@@ -34,7 +34,7 @@ export default function ConsentBanner() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className={`fixed inset-x-3 ${inEditor ? "bottom-[calc(72px+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(12px+env(safe-area-inset-bottom,0px))]"} z-40 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 shadow-[0_12px_40px_rgba(0,0,0,.55)] md:inset-x-auto md:bottom-5 md:left-5 md:max-w-sm`}
+      className={`${inEditor ? "" : "site "}fixed inset-x-3 ${inEditor ? "bottom-[calc(72px+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(12px+env(safe-area-inset-bottom,0px))]"} z-40 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 shadow-[0_12px_40px_rgba(0,0,0,.55)] md:inset-x-auto md:bottom-5 md:left-5 md:max-w-sm`}
     >
       <p className="m-0 text-sm leading-relaxed">
         We use Google Analytics cookies to see which templates people use, so we can improve Spliceroom. Your photos and text never leave your

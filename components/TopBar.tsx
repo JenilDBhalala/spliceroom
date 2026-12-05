@@ -8,6 +8,7 @@ import LogoMark from "./LogoMark";
 import { useSave } from "./SaveMenu";
 import SizePicker from "./SizePicker";
 import TemplatePicker from "./TemplatePicker";
+import ThemeToggle from "./ThemeToggle";
 import UndoButtons from "./UndoButtons";
 
 /** Copies the selected slide as an image, to paste into a chat, a post or a doc. Hidden where the browser can't. */
@@ -41,11 +42,11 @@ export default function TopBar() {
 
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-line bg-bg pt-[max(12px,env(safe-area-inset-top,0px))] pr-[max(16px,env(safe-area-inset-right,0px))] pb-3 pl-[max(16px,env(safe-area-inset-left,0px))] md:flex-nowrap md:gap-x-4">
-      <h1 className="m-0 flex items-center gap-2 font-display text-[26px] font-normal leading-none tracking-[.03em] uppercase md:text-[30px]">
+      <h1 className="m-0 flex items-center gap-2 font-[family-name:var(--font-dm-sans)] font-semibold tracking-[-0.02em] text-[21px] leading-none md:text-[22px]">
         <Link href="/" className="flex items-center gap-2" title="Home">
           <LogoMark className="size-6 md:size-7" id="bar-logo" />
           Spliceroom
-          <span className="sr-only"> meme, poster and Instagram post maker</span>
+          <span className="sr-only"> meme and Instagram post maker</span>
         </Link>
       </h1>
 
@@ -69,6 +70,7 @@ export default function TopBar() {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle className="size-11" />
         <UndoButtons />
         <CopyButton />
         <button

@@ -36,7 +36,7 @@ export default function HomeActions() {
           <Link href="/create" className="btn btn-primary min-h-12 px-6 text-base">
             Continue your {templateInfo(draft).name.toLowerCase()}
           </Link>
-          <a href="#templates" className="btn min-h-12 px-5 text-base">
+          <a href="#ideas" className="btn min-h-12 px-5 text-base">
             Start something new
           </a>
         </>
@@ -45,8 +45,8 @@ export default function HomeActions() {
           <Link href="/create" className="btn btn-primary min-h-12 px-6 text-base">
             Start creating, free
           </Link>
-          <a href="#templates" className="btn min-h-12 px-5 text-base">
-            See templates
+          <a href="#ideas" className="btn min-h-12 px-5 text-base">
+            See ideas
           </a>
         </>
       )}

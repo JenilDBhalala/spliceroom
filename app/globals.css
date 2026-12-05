@@ -1,26 +1,29 @@
 @import "tailwindcss";
 
-/* Colors are plain theme vars so the accent can be swapped at runtime. */
+/*
+ * Colors are plain theme vars, so a theme only swaps their values: light (calm, warm) by default,
+ * dark when <html data-theme="dark"> (set before first paint by the script in app/layout.tsx).
+ */
 @theme {
-  --color-bg: #0d0f0d;
-  --color-panel: #141714;
-  --color-raise: #1c201c;
-  --color-line: #2a302a;
-  --color-fg: #e7ece6;
-  --color-muted: #8e978d;
-  --color-accent: #bafeb8;
-  --color-on-accent: #0b1a0c;
-  --color-danger: #ff9483;
+  --color-bg: #faf8f4;
+  --color-panel: #ffffff;
+  --color-raise: #f3efe8;
+  --color-line: #e5dfd5;
+  --color-fg: #1f1d1a;
+  --color-muted: #6b665d;
+  --color-accent: #1f6b4b;
+  --color-on-accent: #ffffff;
+  --color-danger: #b4432a;
 }
 
 @theme inline {
-  --font-ui: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     /* No grey flash when tapping, like a native app. */
     -webkit-tap-highlight-color: transparent;
   }
@@ -99,7 +102,7 @@
     }
     & input::after {
       content: "";
-      @apply absolute top-[3px] left-[3px] size-4 rounded-full bg-fg transition-transform;
+      @apply absolute top-[3px] left-[3px] size-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-transform;
     }
     & input:checked {
       @apply bg-accent;
@@ -126,7 +129,7 @@
     line-height: 1.65;
     font-size: 15px;
     & h1 {
-      @apply m-0 font-display text-4xl leading-tight tracking-[.02em] uppercase;
+      @apply m-0 text-4xl leading-tight font-semibold tracking-[-0.025em];
     }
     & h2 {
       @apply mt-10 mb-2 text-lg font-bold;
@@ -156,7 +159,7 @@
   }
 
   .checker {
-    background: repeating-conic-gradient(#232823 0 25%, #1a1e1a 0 50%) 0 0 / 12px 12px;
+    background: repeating-conic-gradient(var(--color-raise) 0 25%, var(--color-panel) 0 50%) 0 0 / 12px 12px;
   }
 
   /* --ar is width / height of the post; the preview fits the space without scrolling. */
@@ -177,4 +180,25 @@
   * {
     transition: none !important;
   }
+}
+
+/* Dark theme: warm charcoal and a soft green, easy on the eyes at night. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #121311;
+  --color-panel: #191a17;
+  --color-raise: #22231f;
+  --color-line: #31322d;
+  --color-fg: #ecebe5;
+  --color-muted: #9b988e;
+  --color-accent: #7dc7a0;
+  --color-on-accent: #0f1d16;
+  --color-danger: #ff9483;
+}
+
+/* The website pages (home, tools, ideas, guides, legal): a little larger, airier type for reading. */
+.site {
+  color: var(--color-fg);
+  font-size: 15px;
+  line-height: 1.55;
 }

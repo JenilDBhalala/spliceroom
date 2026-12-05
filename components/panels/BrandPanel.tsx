@@ -1,4 +1,6 @@
 import type { Brand } from "@/types/post";
+import { deleteAllData } from "@/lib/reset";
+import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { useEditor } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import ImageSlot from "@/components/fields/ImageSlot";
@@ -18,9 +20,10 @@ export const FILE_TYPES = [
   ["jpg", "JPG (smaller file)"],
 ] as const;
 
-/** `onDone` overrides the Done button (the phone layout closes its sheet instead). */
-export default function BrandPanel({ onDone }: { onDone?: () => void }) {
+/** `inSheet`: shown in the phone layout's sheet, which has its own title and close button. */
+export default function BrandPanel({ inSheet = false }: { inSheet?: boolean }) {
   const brand = useEditor((s) => s.brand);
+  const theme = useThemePref();
   const update = useEditor((s) => s.update);
   const setMode = useEditor((s) => s.setMode);
   const set = (patch: Partial<Brand>) => update(["brand"], patch);
@@ -29,16 +32,20 @@ export default function BrandPanel({ onDone }: { onDone?: () => void }) {
   );
   return (
     <>
-      <PanelHeader title="My page">
-        <button type="button" className="btn btn-small btn-primary" onClick={() => (onDone ? onDone() : setMode("slide"))}>
-          Done
-        </button>
-      </PanelHeader>
+      {/* In the phone's sheet, the sheet itself has the title and a close button. */}
+      {!inSheet && (
+        <PanelHeader title="My page">
+          <button type="button" className="btn btn-small btn-primary" onClick={() => setMode("slide")}>
+            Done
+          </button>
+        </PanelHeader>
+      )}
       <Note>Fill this in once. Your name, picture and colors are reused on every post.</Note>
       <Group title="Page">
         {text("Page name", "name", { tip: "Shown top left on headline covers when there is no logo image." })}
         <ImageSlot label="Logo image" path={["brand", "logo"]} contain empty="Optional transparent PNG. Replaces the page name." />
-        <ColorField label="Theme color" value={brand.accent} onChange={(accent) => set({ accent })} />
+        <ColorField label="Brand color" value={brand.accent} onChange={(accent) => set({ accent })} />
+        <Note>Colors the words you wrap in *stars* on your posts.</Note>
       </Group>
       <Group title="Follow card">
         <ImageSlot label="Profile picture" path={["brand", "avatar"]} empty="Optional. Without one, your logo or page name is used." />
@@ -61,6 +68,32 @@ export default function BrandPanel({ onDone }: { onDone?: () => void }) {
         />
         <Segmented<NonNullable<Brand["exportFormat"]>> label="File type" value={brand.exportFormat ?? "png"} options={FILE_TYPES} onChange={(exportFormat) => set({ exportFormat })} />
         <Note>The post shape (4:5, 1:1, 9:16) is set at the top. The sharper size stays crisp when zoomed in; Instagram scales it down on upload.</Note>
+      </Group>
+      <Group title="Appearance">
+        <Segmented<ThemePref>
+          label="Theme"
+          value={theme}
+          options={[
+            ["light", "Light"],
+            ["dark", "Dark"],
+            ["auto", "Auto"],
+          ]}
+          onChange={setThemePref}
+        />
+        <Note>Auto follows your phone or computer&apos;s setting.</Note>
+      </Group>
+      <Group title="Your data">
+        <Note>Your posts, photos and settings are saved only in this browser. Nothing is uploaded.</Note>
+        <button
+          type="button"
+          className="btn btn-small btn-ghost btn-danger self-start"
+          onClick={() => {
+            if (confirm("Delete everything Spliceroom saved in this browser: your work, My posts, page details and settings? This can't be undone."))
+              void deleteAllData();
+          }}
+        >
+          Delete all my data
+        </button>
       </Group>
       <LegalLinks />
     </>

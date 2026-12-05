@@ -34,28 +34,44 @@ export default async function GuidePage({ params }: PageProps<"/guides/[guide]">
   });
 
   return (
-    <div className="min-h-dvh bg-bg">
+    <div className="site min-h-dvh bg-bg">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(guide)).replace(/</g, "\\u003c") }} />
       <SiteHeader href={tools[0]?.href} cta={tools[0]?.label} />
 
       <main className="mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-10 pb-16 md:pt-14">
         <div className="flex flex-col gap-4">
           <p className="m-0 text-[11px] font-bold tracking-[.12em] text-muted uppercase">Guide · Updated {dateLabel(guide.updated)}</p>
-          <h1 className="m-0 font-display text-[clamp(40px,7vw,60px)] leading-[1.02] font-normal tracking-[.01em] uppercase">{guide.h1}</h1>
+          <h1 className="m-0 text-[clamp(36px,5.5vw,56px)] leading-[1.08] font-semibold tracking-[-0.025em]">{guide.h1}</h1>
           <p className="m-0 text-lg leading-relaxed">{guide.lead}</p>
         </div>
 
         {guide.sections.map((s) => (
           <section key={s.h2} className="flex flex-col gap-3.5">
-            <h2 className="m-0 font-display text-[28px] leading-tight font-normal tracking-[.02em] uppercase">{s.h2}</h2>
+            <h2 className="m-0 text-[24px] leading-tight font-semibold tracking-[-0.02em]">{s.h2}</h2>
             {s.paras?.map((p) => (
               <p key={p} className="m-0 text-[15.5px] leading-relaxed text-fg/90">
                 {p}
               </p>
             ))}
             {s.list && <List items={s.list} ordered={s.ordered} />}
+            {/* Phones: one card per row, so nothing scrolls sideways. */}
             {s.table && (
-              <div className="overflow-x-auto rounded-xl border border-line">
+              <ul className="m-0 flex list-none flex-col gap-2 p-0 sm:hidden">
+                {s.table.rows.map((r) => (
+                  <li key={r[0]} className="flex flex-col gap-1 rounded-xl border border-line bg-panel px-4 py-3">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <strong className="text-[15px]">{r[0]}</strong>
+                      <span className="text-sm whitespace-nowrap tabular-nums">
+                        {r[1]} <span className="text-muted">· {r[2]}</span>
+                      </span>
+                    </span>
+                    <span className="text-[13.5px] leading-snug text-muted">{r[3]}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.table && (
+              <div className="hidden overflow-x-auto rounded-xl border border-line sm:block">
                 <table className="w-full min-w-[560px] border-collapse text-left text-sm">
                   <thead className="bg-panel">
                     <tr>
@@ -90,7 +106,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[guide]">
         ))}
 
         <section className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-6 md:p-8">
-          <p className="m-0 font-display text-2xl leading-tight tracking-[.02em] uppercase md:text-3xl">Try it now. It&rsquo;s free.</p>
+          <p className="m-0 text-2xl leading-tight font-semibold tracking-[-0.02em] md:text-[28px]">Try it now. It&rsquo;s free.</p>
           <div className="flex flex-wrap gap-2.5">
             {tools.map((t, i) => (
               <a key={t.href} href={t.href} className={`btn min-h-11 px-5 ${i === 0 ? "btn-primary" : ""}`}>
@@ -113,7 +129,7 @@ function List({ items, ordered }: { items: string[]; ordered?: boolean }) {
       {items.map((item, i) => (
         <li key={item} className="flex gap-3 text-[15.5px] leading-relaxed text-fg/90">
           {ordered ? (
-            <span aria-hidden className="w-5 flex-none font-display text-lg leading-[1.5] text-accent">
+            <span aria-hidden className="w-5 flex-none font-semibold leading-relaxed text-accent">
               {i + 1}
             </span>
           ) : (

@@ -8,7 +8,7 @@ const RATIO = { thin: 1.85, wide: 2.39 } as const;
 /** Classic subtitle yellow. */
 const YELLOW = "#F3CE32";
 
-/** A movie still in letterbox bars with subtitles near its bottom edge, and an optional caption above it. */
+/** A photo in letterbox bars with subtitles near its bottom edge, and an optional caption above it. */
 export function scene(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] {
   const { W, H } = frame;
   const p = posts.scene;

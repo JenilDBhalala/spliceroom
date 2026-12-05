@@ -31,7 +31,7 @@ export default function QuotePanel() {
     <>
       <TextField edits="quote.quote" label="Quote" area value={quote} onChange={setQuote} tip={HIGHLIGHT_TIP} />
       <TextField edits="quote.author" label="Who said it" value={author} onChange={setAuthor} />
-      <TextField edits="quote.source" label="Where it's from" value={source} onChange={setSource} tip="e.g. the movie and year. Leave empty to hide it." />
+      <TextField edits="quote.source" label="Where it's from" value={source} onChange={setSource} tip="e.g. a book, a show or a year. Leave empty to hide it." />
       <Segmented<NonNullable<QuotePost["align"]>> label="Align" value={align ?? "center"} options={ALIGNS} onChange={setAlign} />
       <Toggle label="Big quote mark" checked={mark ?? true} onChange={setMark} />
       <Group title="Background">
