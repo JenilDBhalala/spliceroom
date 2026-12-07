@@ -6,8 +6,8 @@ export const OG_SIZE = { width: 1200, height: 630 };
 
 const anton = await readFile(join(process.cwd(), "assets/Anton-Regular.ttf"));
 
-const GREEN = "#bafeb8";
-const BG = "#0d0f0d";
+const GREEN = "#7dc7a0";
+const BG = "#121311";
 
 /** Mini post cards on the right, hinting at the templates. */
 const CARDS = [
@@ -37,9 +37,9 @@ export function shareCard(headline: string, sub: string) {
                 <circle cx="32" cy="32" r="19" fill={GREEN} clipPath="url(#b)" />
               </g>
             </svg>
-            <span style={{ fontFamily: "Anton", fontSize: 88, color: "#e7ece6", letterSpacing: 2, lineHeight: 1 }}>SPLICEROOM</span>
+            <span style={{ fontFamily: "Anton", fontSize: 88, color: "#ecebe5", letterSpacing: 2, lineHeight: 1 }}>SPLICEROOM</span>
           </div>
-          <div style={{ marginTop: 34, fontSize: 40, color: "#e7ece6", lineHeight: 1.25, maxWidth: 560 }}>
+          <div style={{ marginTop: 34, fontSize: 40, color: "#ecebe5", lineHeight: 1.25, maxWidth: 560 }}>
             {headline}
           </div>
           <div style={{ marginTop: 26, fontSize: 26, color: GREEN }}>{sub}</div>
