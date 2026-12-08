@@ -1,5 +1,5 @@
 import type { StyledKey, TextStyle } from "@/types/post";
-import { useEditor } from "@/lib/store";
+import { postOf, useEditor } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import FontPicker from "@/components/fields/FontPicker";
 import Slider from "@/components/fields/Slider";
@@ -10,10 +10,10 @@ import { Note } from "./ui";
 /** Font, colors, size and caps for a template's main text. Collapsed by default to keep the panel short. */
 /** `flat` drops the collapsible wrapper (the phone layout shows the style in its own tab). */
 export default function StyleSection({ postKey, note, flat = false }: { postKey: StyledKey; note?: string; flat?: boolean }) {
-  const st = useEditor((s) => s.posts[postKey].style);
+  const st = useEditor((s) => postOf(s, postKey).style);
   const theme = useEditor((s) => s.brand.accent);
   // Classic memes draw their text outlined; its color and thickness are part of the style.
-  const outlined = useEditor((s) => postKey === "meme" && s.posts.meme.mode === "classic");
+  const outlined = useEditor((s) => postKey === "meme" && postOf(s, "meme").mode === "classic");
   const update = useEditor((s) => s.update);
   const resetStyle = useEditor((s) => s.resetStyle);
   const set = (patch: Partial<TextStyle>) => update(["posts", postKey, "style"], patch);

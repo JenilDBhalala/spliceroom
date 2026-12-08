@@ -52,6 +52,7 @@ function ItemCard({ i }: { i: number }) {
   const update = useEditor((s) => s.update);
   const moveItem = useEditor((s) => s.moveItem);
   const deleteItem = useEditor((s) => s.deleteItem);
+  const duplicateItem = useEditor((s) => s.duplicateItem);
   if (!it) return null;
   const path = [...P, "items", i];
   const set = (patch: Partial<ListItem>) => update(path, patch);
@@ -81,8 +82,8 @@ function ItemCard({ i }: { i: number }) {
         </Row>
         <Toggle label="Show rating" checked={it.showRating} onChange={(showRating) => set({ showRating })} />
       </Group>
-      <Group title="Order">
-        <OrderButtons index={i} count={count} what="item" onMove={(d) => moveItem("list", i, d)} onDelete={() => deleteItem("list", i)} />
+      <Group title="This slide">
+        <OrderButtons index={i} count={count} what="item" onMove={(d) => moveItem("list", i, d)} onDelete={() => deleteItem("list", i)} onDuplicate={() => duplicateItem("list", i)} />
       </Group>
     </>
   );

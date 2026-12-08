@@ -66,6 +66,7 @@ function StorySlide({ i }: { i: number }) {
   const update = useEditor((s) => s.update);
   const moveItem = useEditor((s) => s.moveItem);
   const deleteItem = useEditor((s) => s.deleteItem);
+  const duplicateItem = useEditor((s) => s.duplicateItem);
   if (!st) return null;
   const path = [...P, "stories", i];
   return (
@@ -79,8 +80,8 @@ function StorySlide({ i }: { i: number }) {
         onChange={(text) => update(path, { text })}
         tip={`Leave an empty line between paragraphs. ${HIGHLIGHT_TIP}`}
       />
-      <Group title="Order">
-        <OrderButtons index={i} count={count} what="slide" onMove={(d) => moveItem("news", i, d)} onDelete={() => deleteItem("news", i)} />
+      <Group title="This slide">
+        <OrderButtons index={i} count={count} what="slide" onMove={(d) => moveItem("news", i, d)} onDelete={() => deleteItem("news", i)} onDuplicate={() => duplicateItem("news", i)} />
       </Group>
     </>
   );

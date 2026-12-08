@@ -2,7 +2,7 @@ import type { Brand, Posts, SlideKind, StyledKey } from "@/types/post";
 import { forgetCurrent } from "@/lib/drafts";
 import { toastUndo } from "@/lib/history";
 import { POST_OF } from "@/lib/render";
-import { useEditor, useSlides } from "@/lib/store";
+import { postOf, useEditor, useSlides } from "@/lib/store";
 import { templateInfo } from "@/lib/templates";
 import LegalLinks from "./LegalLinks";
 import BrandPanel from "./panels/BrandPanel";
@@ -24,7 +24,7 @@ import TimelinePanel from "./panels/TimelinePanel";
 import TweetPanel from "./panels/TweetPanel";
 import Segmented from "./fields/Segmented";
 import Toggle from "./fields/Toggle";
-import { Note, PanelHeader, SlideCount } from "./panels/ui";
+import { Group, Note, OrderButtons, PanelHeader, SlideCount } from "./panels/ui";
 
 const TITLES: Record<SlideKind, string> = {
   custom: "Blank canvas",
@@ -60,8 +60,10 @@ const STYLE_NOTES: Partial<Record<SlideKind, string>> = {
 export function useStyleTarget(): { key: StyledKey | null; note?: string } {
   const fmt = useEditor((s) => s.fmt);
   const { slides, sel } = useSlides();
-  const k = slides[sel].kind;
-  return { key: k === "follow" ? "follow" : fmt === "custom" ? null : (fmt as StyledKey), note: STYLE_NOTES[k] };
+  const { kind: k, tpl } = slides[sel];
+  // A template slide in a carousel styles its own copy of that template.
+  const post = tpl ? tpl.post : fmt;
+  return { key: k === "follow" ? "follow" : post === "custom" ? null : (post as StyledKey), note: STYLE_NOTES[k] };
 }
 
 /** The selected slide's fields; `withStyle` adds the text style section (the phone layout shows it in its own tab). */
@@ -78,7 +80,7 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
       <PanelHeader title={TITLES[k]}>{slides.length > 1 && <SlideCount sel={sel} total={slides.length} />}</PanelHeader>
       {textSel?.key.startsWith(`${k}.`) && <SelectedText key={textSel.key} block={textSel} />}
       {k !== "custom" && <LayerEditor />}
-      <Note>{templateInfo(fmt).howto}</Note>
+      <Note>{templateInfo(slide.tpl?.post ?? fmt).howto}</Note>
       {k !== "custom" && <TextPositions post={POST_OF[k]} />}
       {k !== "follow" && <PageNameToggle post={k === "custom" ? "custom" : POST_OF[k]} />}
       {(k === "hlCover" || k === "hlClean") && <HeadlinePanel slide={slide} />}
@@ -94,6 +96,7 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
       {k === "follow" && <FollowPanel />}
       {k === "scene" && <ScenePanel />}
       {k === "custom" ? <CustomPanel /> : <AddToSlide />}
+      {slide.tpl && <TemplateSlideOrder i={slide.i!} />}
       {withStyle && style.key && <StyleSection key={style.key} postKey={style.key} note={style.note} />}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <span className="flex items-center gap-2 text-xs text-muted">
@@ -117,9 +120,24 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
   );
 }
 
+/** Move or delete a template slide within its carousel. */
+function TemplateSlideOrder({ i }: { i: number }) {
+  const fmt = useEditor((s) => s.fmt);
+  const count = useEditor((s) => (fmt === "list" ? s.posts.list.items : fmt === "news" ? s.posts.news.stories : s.posts.lessons.lessons).length);
+  const moveItem = useEditor((s) => s.moveItem);
+  const deleteItem = useEditor((s) => s.deleteItem);
+  const duplicateItem = useEditor((s) => s.duplicateItem);
+  if (fmt !== "list" && fmt !== "news" && fmt !== "lessons") return null;
+  return (
+    <Group title="This slide">
+      <OrderButtons index={i} count={count} what="slide" onMove={(d) => moveItem(fmt, i, d)} onDelete={() => deleteItem(fmt, i)} onDuplicate={() => duplicateItem(fmt, i)} />
+    </Group>
+  );
+}
+
 /** "@pagename" in a corner, on any template (drag it anywhere once it shows). */
 function PageNameToggle({ post }: { post: keyof Posts }) {
-  const on = useEditor((s) => !!(s.posts[post] as { watermark?: boolean }).watermark);
+  const on = useEditor((s) => !!(postOf(s, post) as { watermark?: boolean }).watermark);
   const brand = useEditor((s) => s.brand);
   const update = useEditor((s) => s.update);
   const name = brand.name || "yourpage";
@@ -145,7 +163,7 @@ function PageNameToggle({ post }: { post: keyof Posts }) {
 
 /** Says text can be dragged, and puts it all back once something was moved. */
 function TextPositions({ post }: { post: (typeof POST_OF)[keyof typeof POST_OF] }) {
-  const moved = useEditor((s) => Object.keys({ ...s.posts[post].moves, ...s.posts[post].looks }).length > 0);
+  const moved = useEditor((s) => Object.keys({ ...postOf(s, post).moves, ...postOf(s, post).looks }).length > 0);
   const update = useEditor((s) => s.update);
   return (
     <div className="flex items-center gap-3 rounded-lg border border-dashed border-line px-3 py-2.5">

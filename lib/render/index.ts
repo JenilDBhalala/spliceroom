@@ -1,4 +1,4 @@
-import type { Extras, FormatId, Posts, Region, RenderState, Slide, SlideKind, SlotPath } from "@/types/post";
+import type { Extras, FormatId, Posts, Region, RenderState, Slide, SlideKind, SlideTemplate, SlotPath, TemplateSlide } from "@/types/post";
 import { type Ctx, beginMoves, endMoves } from "./helpers";
 import { hlClean, hlCover } from "./headline";
 import { listCover, listItem } from "./list";
@@ -46,16 +46,34 @@ const SINGLE: Partial<Record<FormatId, Pick<Slide, "kind" | "label">>> = {
   scene: { kind: "scene", label: "Scene" },
 };
 
+/** The slide kind each template draws when it's added to a carousel as a slide, and its strip label. */
+export const TEMPLATE_SLIDE: Record<SlideTemplate, { kind: SlideKind; label: string }> = {
+  custom: { kind: "custom", label: "Canvas" },
+  compare: { kind: "compare", label: "Comparison" },
+  quote: { kind: "quote", label: "Quote" },
+  tweet: { kind: "tweet", label: "Post" },
+  meme: { kind: "meme", label: "Meme" },
+  scene: { kind: "scene", label: "Scene" },
+  headline: { kind: "hlCover", label: "Headline" },
+  poster: { kind: "poster", label: "Poster" },
+  timeline: { kind: "timeline", label: "Timeline" },
+};
+
 export function slidesFor(fmt: FormatId, posts: Posts): Slide[] {
   // Added layers stay with their slide: carousel items by id, so they follow the item when it's reordered.
   const post = fmt as keyof Posts;
   const one = (kind: SlideKind, label: string, key: string = kind, i?: number): Slide => ({ kind, label, i, own: { post, key } });
+  /** A carousel item, or the template slide standing in its place. */
+  const item = (kind: SlideKind, label: string, key: string, i: number, arr: string, tpl: TemplateSlide | undefined): Slide =>
+    tpl
+      ? { ...one(TEMPLATE_SLIDE[tpl.kind].kind, TEMPLATE_SLIDE[tpl.kind].label, key, i), tpl: { post: tpl.kind, path: ["posts", post, arr, i, "tpl", "post"] } }
+      : one(kind, label, key, i);
   if (fmt === "headline") return [one("hlCover", "Cover"), ...(posts.headline.clean ? [one("hlClean", "Photo")] : [])];
   if (fmt === "list") {
     const p = posts.list;
     return [
       one("listCover", "Cover"),
-      ...p.items.map((it, i) => one("listItem", it.title || `Pick ${i + 1}`, `listItem:${it.id}`, i)),
+      ...p.items.map((it, i) => item("listItem", it.title || `Pick ${i + 1}`, `listItem:${it.id}`, i, "items", it.tpl)),
       ...(p.follow ? [one("follow", "Follow")] : []),
     ];
   }
@@ -63,7 +81,7 @@ export function slidesFor(fmt: FormatId, posts: Posts): Slide[] {
     const p = posts.news;
     return [
       one("newsCover", "Cover"),
-      ...p.stories.map((st, i) => one("newsStory", `Story ${i + 1}`, `newsStory:${st.id}`, i)),
+      ...p.stories.map((st, i) => item("newsStory", `Story ${i + 1}`, `newsStory:${st.id}`, i, "stories", st.tpl)),
       ...(p.follow ? [one("follow", "Follow")] : []),
     ];
   }
@@ -71,7 +89,7 @@ export function slidesFor(fmt: FormatId, posts: Posts): Slide[] {
     const p = posts.lessons;
     return [
       one("lessonsCover", "Cover"),
-      ...p.lessons.map((ls, i) => one("lessonItem", ls.title || `Lesson ${i + 1}`, `lessonItem:${ls.id}`, i)),
+      ...p.lessons.map((ls, i) => item("lessonItem", ls.title || `Lesson ${i + 1}`, `lessonItem:${ls.id}`, i, "lessons", ls.tpl)),
       ...(p.follow ? [one("follow", "Follow")] : []),
     ];
   }
@@ -82,7 +100,15 @@ export function slidesFor(fmt: FormatId, posts: Posts): Slide[] {
 
 /** Path to the array holding a slide's own layers. */
 export const layersPath = (slide: Slide): SlotPath =>
-  slide.kind === "custom" ? ["posts", "custom", "layers"] : ["posts", slide.own.post, "extras", slide.own.key];
+  slide.kind === "custom"
+    ? [...(slide.tpl?.path ?? ["posts", "custom"]), "layers"]
+    : ["posts", slide.own.post, "extras", slide.own.key];
+
+/** Paths a template draws into its own post, moved onto a template slide's copy of it. */
+function retarget(regs: Region[], tpl: NonNullable<Slide["tpl"]>): Region[] {
+  const move = (p: SlotPath | undefined) => (p && p[0] === "posts" && p[1] === tpl.post ? [...tpl.path, ...p.slice(2)] : p);
+  return regs.map((r) => ({ ...r, path: move(r.path)!, imgPath: move(r.imgPath) }));
+}
 
 /**
  * Draws one slide and returns its draggable regions (in layout units, 1080 wide): photos, then text blocks, then added layers.
@@ -90,6 +116,13 @@ export const layersPath = (slide: Slide): SlotPath =>
  * so text and shapes are drawn at full resolution instead of being stretched.
  */
 export function renderSlide(ctx: Ctx, state: RenderState, slide: Slide, scale = 1): Region[] {
+  // A template slide draws its own copy of the template, in the template's place.
+  const tpl = slide.tpl;
+  if (tpl) {
+    const copy = tpl.path.reduce<unknown>((o, k) => (o as Record<string | number, unknown>)?.[k], state);
+    if (!copy) return [];
+    state = { ...state, posts: { ...state.posts, [tpl.post]: copy } };
+  }
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -103,7 +136,7 @@ export function renderSlide(ctx: Ctx, state: RenderState, slide: Slide, scale = 
   let added: Region[] = [];
   if (slide.kind !== "custom") {
     const post = POST_OF[slide.kind];
-    beginMoves(state.posts[post].moves, state.posts[post].looks, ["posts", post, "moves"], slide.kind, state.frame);
+    beginMoves(state.posts[post].moves, state.posts[post].looks, [...(tpl ? tpl.path : ["posts", post]), "moves"], slide.kind, state.frame);
   }
   try {
     regs = RENDERERS[slide.kind](ctx, state, slide) || [];
@@ -122,5 +155,5 @@ export function renderSlide(ctx: Ctx, state: RenderState, slide: Slide, scale = 
   const text = endMoves();
   ctx.restore();
   // Added layers last: they're drawn on top, so they win a tap.
-  return [...regs, ...text, ...added];
+  return [...(tpl ? retarget(regs, tpl) : regs), ...text, ...added];
 }

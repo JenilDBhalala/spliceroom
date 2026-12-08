@@ -1,10 +1,10 @@
-import { useEditor } from "@/lib/store";
+import { postOf, useEditor } from "@/lib/store";
 import ImageSlot from "@/components/fields/ImageSlot";
 import TextField from "@/components/fields/TextField";
 import { Row } from "./ui";
 
 export default function TimelinePanel() {
-  const rows = useEditor((s) => s.posts.timeline.rows);
+  const rows = useEditor((s) => postOf(s, "timeline").rows);
   const update = useEditor((s) => s.update);
   const addRow = useEditor((s) => s.addTimelineRow);
   const removeRow = useEditor((s) => s.removeTimelineRow);

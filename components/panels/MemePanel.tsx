@@ -1,5 +1,5 @@
 import type { MemePost } from "@/types/post";
-import { useEditor, useField } from "@/lib/store";
+import { postOf, useEditor, useField } from "@/lib/store";
 import { barColorOf } from "@/lib/render/meme";
 import ColorField from "@/components/fields/ColorField";
 import ImageSlot from "@/components/fields/ImageSlot";
@@ -23,9 +23,9 @@ const MODES = [
 ] as const;
 
 export default function MemePanel() {
-  const mode = useEditor((s) => s.posts.meme.mode);
+  const mode = useEditor((s) => postOf(s, "meme").mode);
   const setMemeMode = useEditor((s) => s.setMemeMode);
-  const barColor = useEditor((s) => barColorOf(s.posts.meme));
+  const barColor = useEditor((s) => barColorOf(postOf(s, "meme")));
   const setMemeBar = useEditor((s) => s.setMemeBar);
   const [captionAt, setCaptionAt] = useField<MemePost["captionAt"]>(P, "captionAt");
   const [pad, setPad] = useField<MemePost["pad"]>(P, "pad");

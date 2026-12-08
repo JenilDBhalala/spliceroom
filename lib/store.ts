@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { create } from "zustand";
 import { persist, type PersistStorage, type StorageValue } from "zustand/middleware";
 import type {
-  Brand, CustomPost, FormatId, Framing, ImageLayer, ImageSlot, Layer, Lesson, ListItem, PostSize, Posts, RenderState, SlotPath, Story,
-  StyledKey, TextBlock, TextLayer, TextStyle, TimelineRow,
+  Brand, CustomPost, FormatId, Framing, ImageLayer, ImageSlot, Layer, Lesson, ListItem, PostSize, Posts, RenderState, Slide, SlideTemplate,
+  SlotPath, Story, StyledKey, TemplateSlide, TextBlock, TextLayer, TextStyle, TimelineRow,
 } from "@/types/post";
 import { DRAFT_KEY, idbDel, idbGet, idbSet } from "@/lib/db";
 import { readImageFile } from "@/lib/images";
@@ -360,6 +360,32 @@ export const defaultPosts = (): Posts => ({
   },
 });
 
+/* ---------- template slides ---------- */
+
+let lastSlide: { fmt: FormatId; posts: Posts; sel: number; slide: Slide } | null = null;
+/** The selected slide (cached: field bindings ask for it on every change). */
+function selectedSlide(s: Pick<EditorState, "fmt" | "posts" | "sel">): Slide {
+  if (lastSlide && lastSlide.fmt === s.fmt && lastSlide.posts === s.posts && lastSlide.sel === s.sel) return lastSlide.slide;
+  const slides = slidesFor(s.fmt, s.posts);
+  const slide = slides[Math.min(s.sel, slides.length - 1)];
+  lastSlide = { fmt: s.fmt, posts: s.posts, sel: s.sel, slide };
+  return slide;
+}
+
+/**
+ * While a template slide in a carousel is selected, the template's own fields (["posts", "compare", …])
+ * mean that slide's copy, so every template panel edits the slide without knowing it's in a carousel.
+ */
+export function scoped(s: Pick<EditorState, "fmt" | "posts" | "sel">, path: SlotPath): SlotPath {
+  if (path[0] !== "posts" || path.length < 2) return path;
+  const tpl = selectedSlide(s).tpl;
+  return tpl && path[1] === tpl.post ? [...tpl.path, ...path.slice(2)] : path;
+}
+
+/** A template's post as the panels see it: the selected template slide's copy, or the template itself. */
+export const postOf = <K extends keyof Posts>(s: Pick<EditorState, "fmt" | "posts" | "sel">, key: K): Posts[K] =>
+  getIn<Posts[K]>(s, scoped(s, ["posts", key]));
+
 /* ---------- immutable path helpers ---------- */
 
 type Obj = Record<string | number, unknown>;
@@ -381,6 +407,8 @@ function setIn(root: unknown, path: SlotPath, patch: object): unknown {
 /** Posts whose slides after the cover form a reorderable sequence, and the array holding it. */
 type Sequence = "list" | "news" | "lessons";
 const SEQUENCE_KEY = { list: "items", news: "stories", lessons: "lessons" } as const;
+/** The slide kind of each sequence's items, which keys their added layers (`extras`). */
+const SLIDE_KIND = { list: "listItem", news: "newsStory", lessons: "lessonItem" } as const;
 const sequenceOf = (posts: Posts, which: Sequence): unknown[] =>
   (posts[which] as unknown as Record<string, unknown[]>)[SEQUENCE_KEY[which]];
 
@@ -434,6 +462,8 @@ export interface EditorState {
   /** Move a layer toward the front (+1) or back (-1). */
   restackLayer: (id: string, dir: -1 | 1) => void;
   applyPreset: (presetId: string) => void;
+  /** Add a copy of another template, as the user has it, as a slide at the end of the carousel (before the follow card). */
+  addTemplateSlide: (kind: SlideTemplate) => void;
   /** A short message at the bottom, optionally with a button (like Undo). */
   showToast: (msg: string, action?: Toast["action"]) => void;
 
@@ -443,6 +473,8 @@ export interface EditorState {
   /** Swap item i with i+dir in list items, news stories or lessons, keeping it selected. */
   addLesson: () => void;
   moveItem: (which: Sequence, i: number, dir: -1 | 1) => void;
+  /** Copy item i (with the text and photos added on top of it) right after it, and select the copy. */
+  duplicateItem: (which: Sequence, i: number) => void;
   deleteItem: (which: Sequence, i: number) => void;
   addTimelineRow: () => void;
   removeTimelineRow: (i: number) => void;
@@ -608,8 +640,8 @@ export const useEditor = create<EditorState>()(
       textSel: null,
       toast: null,
 
-      update: (path, patch) => {
-        const [root, ...rest] = path;
+      update: (rawPath, patch) => {
+        const [root, ...rest] = scoped(get(), rawPath);
         if (root !== "brand" && root !== "posts") return;
         set({ [root]: setIn(get()[root], rest, patch) } as Partial<EditorState>);
       },
@@ -618,7 +650,7 @@ export const useEditor = create<EditorState>()(
       setFmt: (fmt) => set({ fmt, sel: 0, mode: "slide", activeSlot: null, textSel: null, layerSel: null }),
       setSize: (size) => set({ size }),
       resetStyle: (key) => {
-        const meme = get().posts.meme;
+        const meme = postOf(get(), "meme");
         get().update(["posts", key], { style: key === "meme" && meme.mode === "caption" ? captionStyle(meme.bar) : DEFAULT_STYLES[key] });
       },
       resetTemplate: (key) => {
@@ -626,19 +658,20 @@ export const useEditor = create<EditorState>()(
         set({ sel: 0, activeSlot: null });
       },
       setMemeMode: (mode) => {
-        const cur = get().posts.meme.style;
-        const caption = captionStyle(get().posts.meme.bar);
+        const meme = postOf(get(), "meme");
+        const cur = meme.style;
+        const caption = captionStyle(meme.bar);
         const [from, to] = mode === "caption" ? [DEFAULT_STYLES.meme, caption] : [caption, DEFAULT_STYLES.meme];
         get().update(["posts", "meme"], { mode, style: sameStyle(cur, from) ? to : cur });
       },
       setMemeBar: (barColor) => {
-        const { style: st } = get().posts.meme;
+        const { style: st } = postOf(get(), "meme");
         const bar = shadeOf(barColor);
         const other = bar === "dark" ? "light" : "dark";
         get().update(["posts", "meme"], { bar, barColor, style: st.color === CAPTION_TEXT[other] ? { ...st, color: CAPTION_TEXT[bar] } : st });
       },
       setTweetTheme: (theme) => {
-        const p = get().posts.tweet;
+        const p = postOf(get(), "tweet");
         const [from, to] = [TWEET_THEMES[p.theme], TWEET_THEMES[theme]];
         get().update(["posts", "tweet"], {
           theme,
@@ -694,8 +727,23 @@ export const useEditor = create<EditorState>()(
       applyPreset: (presetId) => {
         const preset = CANVAS_PRESETS.find((p) => p.id === presetId);
         if (!preset) return;
-        get().update(["posts"], { custom: preset.make() });
+        // Through the template's own path, so a canvas slide in a carousel gets the layout too.
+        get().update(["posts", "custom"], preset.make());
         set({ layerSel: null, activeSlot: null });
+      },
+      addTemplateSlide: (kind) => {
+        const { fmt, posts } = get();
+        if (fmt !== "list" && fmt !== "news" && fmt !== "lessons") return;
+        // A copy of the template as the user has it (their words, photos and style), so the slide matches it.
+        // Text and photos added on top of the main template stay there: a slide keeps its own.
+        const copy = structuredClone(posts[kind]) as Posts[typeof kind] & { extras?: unknown };
+        delete copy.extras;
+        const tpl = { kind, post: copy } as TemplateSlide;
+        const arr = sequenceOf(posts, fmt);
+        const n = arr.length + 1;
+        const made = fmt === "list" ? listItem(`pick ${n}`, { tpl }) : fmt === "news" ? { ...story(`story ${n}`), tpl } : { ...lesson(`lesson ${n}`), tpl };
+        get().update(["posts", fmt], { [SEQUENCE_KEY[fmt]]: [...arr, made] });
+        set({ sel: arr.length + 1, mode: "slide", layerSel: null, activeSlot: null, textSel: null });
       },
       showToast: (msg, action) => set({ toast: { msg, at: Date.now(), action } }),
 
@@ -719,6 +767,20 @@ export const useEditor = create<EditorState>()(
         get().update(["posts", "lessons"], { lessons: [...lessons, lesson(`lesson ${lessons.length + 1}`)] });
         set({ sel: lessons.length + 1, mode: "slide" });
       },
+      duplicateItem: (which, i) => {
+        const post = get().posts[which];
+        const arr = [...sequenceOf(get().posts, which)] as { id: string }[];
+        const src = arr[i];
+        if (!src) return;
+        const copy = { ...structuredClone(src), id: nextId() };
+        arr.splice(i + 1, 0, copy);
+        // Layers added on top of a slide are kept by the item's id, so the copy gets its own copy of them.
+        const kind = SLIDE_KIND[which];
+        const added = post.extras?.[`${kind}:${src.id}`];
+        const extras = added ? { ...post.extras, [`${kind}:${copy.id}`]: added.map((l) => ({ ...structuredClone(l), id: nextId() })) } : post.extras;
+        get().update(["posts", which], { [SEQUENCE_KEY[which]]: arr, extras });
+        set({ sel: i + 2, mode: "slide", layerSel: null, activeSlot: null, textSel: null });
+      },
       moveItem: (which, i, dir) => {
         const key = SEQUENCE_KEY[which];
         const arr = [...sequenceOf(get().posts, which)];
@@ -737,12 +799,12 @@ export const useEditor = create<EditorState>()(
         set({ sel: Math.max(0, get().sel - 1), activeSlot: null });
       },
       addTimelineRow: () => {
-        const rows = get().posts.timeline.rows;
+        const rows = postOf(get(), "timeline").rows;
         if (rows.length >= 5) return;
         get().update(["posts", "timeline"], { rows: [...rows, row(`row ${rows.length + 1}`)] });
       },
       removeTimelineRow: (i) => {
-        const rows = get().posts.timeline.rows;
+        const rows = postOf(get(), "timeline").rows;
         if (rows.length <= 2) return;
         get().update(["posts", "timeline"], { rows: rows.filter((_, k) => k !== i) });
         set({ activeSlot: null });
@@ -809,7 +871,7 @@ export const renderStateOf = (s: EditorState): RenderState => ({ brand: s.brand,
 
 /** Value of `path.key` plus a setter, for binding form fields. */
 export function useField<T>(path: SlotPath, key: string): [T, (v: T) => void] {
-  const value = useEditor((s) => getIn<Record<string, T>>(s, path)[key]);
+  const value = useEditor((s) => getIn<Record<string, T>>(s, scoped(s, path))[key]);
   const update = useEditor((s) => s.update);
   return [value, (v: T) => update(path, { [key]: v })];
 }

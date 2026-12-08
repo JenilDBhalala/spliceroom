@@ -1,6 +1,6 @@
 import type { CustomPost } from "@/types/post";
 import { toastUndo } from "@/lib/history";
-import { CANVAS_PRESETS, useEditor } from "@/lib/store";
+import { CANVAS_PRESETS, postOf, useEditor } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import ImageSlot from "@/components/fields/ImageSlot";
 import Segmented from "@/components/fields/Segmented";
@@ -12,7 +12,7 @@ const P = ["posts", "custom"] as const;
 
 /** Blank canvas: starting layouts, the layer list, and the selected layer's (or the background's) settings. */
 export default function CustomPanel() {
-  const layers = useEditor((s) => s.posts.custom.layers);
+  const layers = useEditor((s) => postOf(s, "custom").layers);
   const sel = useEditor((s) => s.layerSel);
   const setLayerSel = useEditor((s) => s.setLayerSel);
   const applyPreset = useEditor((s) => s.applyPreset);
@@ -69,7 +69,7 @@ const BGS = [
 ] as const;
 
 function BackgroundEditor() {
-  const p = useEditor((s) => s.posts.custom);
+  const p = useEditor((s) => postOf(s, "custom"));
   const update = useEditor((s) => s.update);
   const set = (patch: Partial<CustomPost>) => update(P, patch);
   return (

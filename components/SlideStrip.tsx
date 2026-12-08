@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { renderSlide } from "@/lib/render";
 import { useEditor, useRenderState, useSlides } from "@/lib/store";
 import { useRedrawTick } from "@/lib/useRedrawTick";
+import TemplateSlideChooser from "./TemplateSlideChooser";
 
 const THUMB = "w-14 md:w-[76px]";
 
@@ -12,12 +13,10 @@ export default function SlideStrip() {
   const { W, H } = state.frame;
   const fmt = useEditor((s) => s.fmt);
   const select = useEditor((s) => s.select);
-  const addListItem = useEditor((s) => s.addListItem);
-  const addStory = useEditor((s) => s.addStory);
-  const addLesson = useEditor((s) => s.addLesson);
   const { slides, sel } = useSlides();
   const tick = useRedrawTick();
   const thumbs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const [choosing, setChoosing] = useState(false);
 
   // Thumbnails are drawn directly at their device-pixel size, not shrunk from a full render.
   useEffect(() => {
@@ -62,21 +61,12 @@ export default function SlideStrip() {
           <span className={`${THUMB} truncate text-center text-[11px] text-muted tabular-nums`}>{`${i + 1}. ${sl.label}`}</span>
         </button>
       ))}
-      {fmt === "list" && (
-        <button type="button" className={addClass} style={{ aspectRatio: `${W} / ${H}` }} onClick={addListItem}>
-          + Add item
+      {canAdd && (
+        <button type="button" className={addClass} style={{ aspectRatio: `${W} / ${H}` }} onClick={() => setChoosing(true)}>
+          + Add slide
         </button>
       )}
-      {fmt === "news" && (
-        <button type="button" className={addClass} style={{ aspectRatio: `${W} / ${H}` }} onClick={addStory}>
-          + Add story slide
-        </button>
-      )}
-      {fmt === "lessons" && (
-        <button type="button" className={addClass} style={{ aspectRatio: `${W} / ${H}` }} onClick={addLesson}>
-          + Add lesson
-        </button>
-      )}
+      {canAdd && <TemplateSlideChooser open={choosing} onClose={() => setChoosing(false)} />}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { SlideKind, TextBlock, TextEffect, TextLook, TextLooks, TextMove, T
 import { toastUndo } from "@/lib/history";
 import { POST_OF } from "@/lib/render";
 import { WRAP_MAX, WRAP_MIN } from "@/lib/render/helpers";
-import { useEditor } from "@/lib/store";
+import { postOf, useEditor } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import FontPicker from "@/components/fields/FontPicker";
 import Segmented from "@/components/fields/Segmented";
@@ -102,8 +102,8 @@ function toHex(c: string) {
 /** The text block tapped on the preview: its own color, font, opacity, size, angle and position. */
 export default function SelectedText({ block }: { block: TextBlock }) {
   const post = POST_OF[block.key.split(".")[0] as Exclude<SlideKind, "custom">];
-  const looks = useEditor((s) => s.posts[post].looks);
-  const moves = useEditor((s) => s.posts[post].moves);
+  const looks = useEditor((s) => postOf(s, post).looks);
+  const moves = useEditor((s) => postOf(s, post).moves);
   const theme = useEditor((s) => s.brand.accent);
   const update = useEditor((s) => s.update);
   const setTextSel = useEditor((s) => s.setTextSel);

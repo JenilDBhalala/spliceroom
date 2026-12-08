@@ -169,6 +169,8 @@ export interface ListItem {
   showRating: boolean;
   /** Small line under the title, e.g. "2024 · Drama"; empty = hidden. */
   meta?: string;
+  /** Another template used as this slide instead (its own copy); unset = a normal item. */
+  tpl?: TemplateSlide;
 }
 
 export interface ListPost {
@@ -195,6 +197,8 @@ export interface Story {
   id: string;
   img: ImageSlot;
   text: string;
+  /** Another template used as this slide instead (its own copy); unset = a normal story slide. */
+  tpl?: TemplateSlide;
 }
 
 export interface NewsPost {
@@ -233,6 +237,8 @@ export interface Lesson {
   img: ImageSlot;
   title: string;
   text: string;
+  /** Another template used as this slide instead (its own copy); unset = a normal lesson. */
+  tpl?: TemplateSlide;
 }
 
 export interface LessonsPost {
@@ -518,6 +524,11 @@ export interface Posts {
   follow: FollowPost;
 }
 
+/** Templates that can be added to a carousel as a slide of their own. */
+export type SlideTemplate = "custom" | "compare" | "quote" | "tweet" | "meme" | "scene" | "headline" | "poster" | "timeline";
+/** A template used as one slide of a carousel, with its own copy of that template's content. */
+export type TemplateSlide = { [K in SlideTemplate]: { kind: K; post: Posts[K] } }[SlideTemplate];
+
 /** Templates with one main text style (every template but the blank canvas). */
 export type StyledKey = Exclude<keyof Posts, "custom">;
 
@@ -547,6 +558,8 @@ export interface Slide {
   i?: number;
   /** Where this slide's own layers live: `posts[post].extras[key]` (the blank canvas keeps them in `layers`). */
   own: { post: keyof Posts; key: string };
+  /** A template slide inside a carousel: which template, and the path to its own copy of that template's content. */
+  tpl?: { post: SlideTemplate; path: SlotPath };
 }
 
 /** Path into editor state, e.g. ["posts", "list", "items", 0, "img"]. */

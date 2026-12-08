@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { TweetPost } from "@/types/post";
 import { notifyRedraw } from "@/lib/images";
 import { nowStamp } from "@/lib/render/tweet";
-import { useEditor, useField } from "@/lib/store";
+import { postOf, useEditor, useField } from "@/lib/store";
 import ColorField from "@/components/fields/ColorField";
 import ImageSlot from "@/components/fields/ImageSlot";
 import Segmented from "@/components/fields/Segmented";
@@ -35,7 +35,7 @@ function CountField({ label, field }: { label: string; field: "views" | "reposts
 }
 
 export default function TweetPanel() {
-  const theme = useEditor((s) => s.posts.tweet.theme);
+  const theme = useEditor((s) => postOf(s, "tweet").theme);
   const setTweetTheme = useEditor((s) => s.setTweetTheme);
   const setMode = useEditor((s) => s.setMode);
   const [text, setText] = useField<string>(P, "text");

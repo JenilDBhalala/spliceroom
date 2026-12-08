@@ -29,30 +29,72 @@ export const Row = ({ children }: { children: ReactNode }) => <div className="fl
 
 export const Note = ({ children }: { children: ReactNode }) => <p className="m-0 text-[12.5px] text-muted">{children}</p>;
 
-/** Move earlier / later / delete buttons for list items, tips and story slides. */
+/** Line icons for the slide actions, drawn in the text color. */
+const ICONS = {
+  earlier: "M15 18l-6-6 6-6",
+  later: "M9 18l6-6-6-6",
+  duplicate: "M9 9h10v10H9zM5 15V5h10",
+  delete: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+};
+
+function ActionTile({ icon, label, danger, disabled, onClick }: {
+  icon: keyof typeof ICONS;
+  label: string;
+  danger?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-line bg-raise px-1 py-2 text-[12px] font-semibold hover:border-muted disabled:cursor-not-allowed disabled:opacity-35 ${danger ? "text-danger" : ""}`}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={ICONS[icon]} />
+      </svg>
+      {label}
+    </button>
+  );
+}
+
+/** One row of actions for a carousel slide: move it earlier or later, copy it, or delete it. */
 export function OrderButtons({
-  index, count, what, onMove, onDelete,
+  index, count, what, onMove, onDelete, onDuplicate,
 }: {
   index: number;
   count: number;
   what: string;
   onMove: (dir: -1 | 1) => void;
   onDelete: () => void;
+  /** Copy this slide right after it; leave out where slides can't be copied. */
+  onDuplicate?: () => void;
 }) {
   return (
-    <Row>
-      <button type="button" className="btn btn-small" disabled={index === 0} onClick={() => onMove(-1)}>
-        ← Move earlier
-      </button>
-      <button type="button" className="btn btn-small" disabled={index === count - 1} onClick={() => onMove(1)}>
-        Move later →
-      </button>
-      <button type="button" className="btn btn-small btn-danger" disabled={count <= 1} onClick={() => {
+    <div className={`grid gap-2 ${onDuplicate ? "grid-cols-4" : "grid-cols-3"}`}>
+      <ActionTile icon="earlier" label="Earlier" disabled={index === 0} onClick={() => onMove(-1)} />
+      <ActionTile icon="later" label="Later" disabled={index === count - 1} onClick={() => onMove(1)} />
+      {onDuplicate && (
+        <ActionTile
+          icon="duplicate"
+          label="Duplicate"
+          onClick={() => {
+            onDuplicate();
+            toastUndo(`Duplicated the ${what}.`);
+          }}
+        />
+      )}
+      <ActionTile
+        icon="delete"
+        label="Delete"
+        danger
+        disabled={count <= 1}
+        onClick={() => {
           onDelete();
           toastUndo(`Deleted the ${what}.`);
-        }}>
-        {`Delete ${what}`}
-      </button>
-    </Row>
+        }}
+      />
+    </div>
   );
 }

@@ -57,6 +57,9 @@ export function lessonItem(ctx: Ctx, { brand, posts, frame }: RenderState, sl: S
   const accent = accentOf(brand, p.style);
   const i = sl.i!;
   const ls = p.lessons[i];
+  // Lessons are numbered among themselves; template slides in between don't count.
+  const num = p.lessons.slice(0, i + 1).filter((l) => !l.tpl).length;
+  const total = p.lessons.filter((l) => !l.tpl).length;
   const photoH = H * 0.62;
   const left = 70;
   const maxW = W - left * 2;
@@ -71,15 +74,15 @@ export function lessonItem(ctx: Ctx, { brand, posts, frame }: RenderState, sl: S
   if (p.numbers !== "off") {
     const size = p.numbers === "large" ? 170 : 110;
     const baseline = photoH + 40 * (size / 170);
-    const num = String(i + 1).padStart(2, "0");
+    const numText = String(num).padStart(2, "0");
     const nx = left - 4 * (size / 170);
     ctx.font = anton(size);
     ctx.textAlign = "left";
     const color = tintOf("number", accent);
-    movable(ctx, "number", textBox(ctx, num, nx, baseline, size), () => {
+    movable(ctx, "number", textBox(ctx, numText, nx, baseline, size), () => {
       shadowOn(ctx, 20);
       ctx.fillStyle = color;
-      ctx.fillText(num, nx, baseline);
+      ctx.fillText(numText, nx, baseline);
       shadowOff(ctx);
     });
     y = baseline + 40;
@@ -107,7 +110,7 @@ export function lessonItem(ctx: Ctx, { brand, posts, frame }: RenderState, sl: S
   // Footer: page name left, progress right.
   const page = (brand.name || "").toLowerCase();
   styledLine(ctx, "page", page, { font: "Montserrat", weight: 900, color: accent }, 30, left, footerY, "left");
-  const progress = `${String(i + 1).padStart(2, "0")} / ${String(p.lessons.length).padStart(2, "0")}`;
+  const progress = `${String(num).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   ctx.font = montserrat(800, 26);
   ctx.textAlign = "right";
   const progressColor = tintOf("progress", "rgba(255,255,255,.55)");

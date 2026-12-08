@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Framing, PhotoFx, ImageSlot as Slot, SlotPath } from "@/types/post";
 import { MIN_ZOOM } from "@/lib/render/helpers";
-import { getIn, loadFileInto, useEditor } from "@/lib/store";
+import { getIn, loadFileInto, scoped, useEditor } from "@/lib/store";
 import Slider from "./Slider";
 import Toggle from "./Toggle";
 
@@ -28,13 +28,14 @@ const signed = (v: number) => `${v >= 1 ? "+" : ""}${Math.round((v - 1) * 100)}`
  * Tapping its photo on the preview highlights it here; "Adjust" holds opacity, light and color, blur and flip.
  */
 export default function ImageSlot({ label, path, framingPath, contain, tip = "Tap to add a photo, or drop or paste one", empty }: Props) {
-  const slot = useEditor((s) => getIn<Slot>(s, path));
-  const framing = useEditor((s) => getIn<Framing>(s, framingPath ?? path));
+  const slot = useEditor((s) => getIn<Slot>(s, scoped(s, path)));
+  const framing = useEditor((s) => getIn<Framing>(s, scoped(s, framingPath ?? path)));
   const update = useEditor((s) => s.update);
   const resetFraming = useEditor((s) => s.resetFraming);
   const setImage = useEditor((s) => s.setImage);
   const setActiveSlot = useEditor((s) => s.setActiveSlot);
-  const active = useEditor((s) => samePath(s.activeSlot, path));
+  // Both sides redirected: on a template slide the preview hands over its copy's path, this box the template's.
+  const active = useEditor((s) => samePath(s.activeSlot && scoped(s, s.activeSlot), scoped(s, path)));
   const ref = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);

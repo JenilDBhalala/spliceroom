@@ -58,6 +58,7 @@ function LessonSlide({ i }: { i: number }) {
   const update = useEditor((s) => s.update);
   const moveItem = useEditor((s) => s.moveItem);
   const deleteItem = useEditor((s) => s.deleteItem);
+  const duplicateItem = useEditor((s) => s.duplicateItem);
   if (!ls) return null;
   const path = [...P, "lessons", i];
   return (
@@ -75,8 +76,8 @@ function LessonSlide({ i }: { i: number }) {
       <Group title="Post">
         <NumbersField />
       </Group>
-      <Group title="Order">
-        <OrderButtons index={i} count={count} what="lesson" onMove={(d) => moveItem("lessons", i, d)} onDelete={() => deleteItem("lessons", i)} />
+      <Group title="This slide">
+        <OrderButtons index={i} count={count} what="lesson" onMove={(d) => moveItem("lessons", i, d)} onDelete={() => deleteItem("lessons", i)} onDuplicate={() => duplicateItem("lessons", i)} />
       </Group>
     </>
   );

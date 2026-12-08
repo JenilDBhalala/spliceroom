@@ -199,7 +199,7 @@ export const TOOLS: Tool[] = [
     cta: "Make a carousel",
     steps: [
       ["Make the cover", "Pick the photos across the top and write the cover headline."],
-      ["Add a slide per item", "Tap the slides under the post to fill in each one, with a photo, a title and a rating. + Add item adds another."],
+      ["Add a slide per item", "Tap the slides under the post to fill in each one, with a photo, a title and a rating. + Add slide adds another, or a slide from another template."],
       ["Download them all", "Every slide downloads in one zip, named 01, 02, 03… so they upload in order."],
     ],
     features: [
@@ -306,7 +306,7 @@ export const TOOLS: Tool[] = [
     cta: "Make a list",
     steps: [
       ["Write the cover", "Pick the photos across the top and type the headline, like Top 10 cafés in town."],
-      ["Add your picks", "Tap the slides under the post to fill in each one. + Add item adds another."],
+      ["Add your picks", "Tap the slides under the post to fill in each one. + Add slide adds another, or a slide from another template."],
       ["Save every slide", "All the slides save at once, numbered in order, ready to post as a carousel."],
     ],
     features: [
@@ -332,7 +332,7 @@ export const TOOLS: Tool[] = [
     cta: "Make a tips carousel",
     steps: [
       ["Write the hook", "A short line above and a big title, like 5 tips to sleep better."],
-      ["One tip per slide", "A short title and two or three sentences on each slide. + Add lesson adds another."],
+      ["One tip per slide", "A short title and two or three sentences on each slide. + Add slide adds another, or a slide from another template."],
       ["Save the carousel", "Every slide saves at once, in order, with an optional follow card at the end."],
     ],
     features: [
