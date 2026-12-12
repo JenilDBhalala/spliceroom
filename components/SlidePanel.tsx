@@ -8,6 +8,7 @@ import LegalLinks from "./LegalLinks";
 import BrandPanel from "./panels/BrandPanel";
 import ComparePanel from "./panels/ComparePanel";
 import CustomPanel from "./panels/CustomPanel";
+import DialoguePanel from "./panels/DialoguePanel";
 import FollowPanel from "./panels/FollowPanel";
 import { AddToSlide, LayerEditor } from "./panels/Layers";
 import HeadlinePanel from "./panels/HeadlinePanel";
@@ -44,6 +45,7 @@ const TITLES: Record<SlideKind, string> = {
   compare: "Comparison",
   follow: "Follow card",
   scene: "Subtitle meme",
+  dialogue: "Photo dialogue",
 };
 
 /** Slides where the text style only reaches the cover, so the section says so. */
@@ -54,6 +56,7 @@ const STYLE_NOTES: Partial<Record<SlideKind, string>> = {
   timeline: "Applies to the row titles.",
   tweet: "Applies to the post text.",
   scene: "Applies to the caption above the photo. Tap the subtitle on the post for its own font and color.",
+  dialogue: "Applies to every line and the caption. Tap one on the post to give it its own look.",
 };
 
 /** Which text style the current slide edits (null on the blank canvas, where each layer has its own). */
@@ -95,6 +98,7 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
       {k === "compare" && <ComparePanel />}
       {k === "follow" && <FollowPanel />}
       {k === "scene" && <ScenePanel />}
+      {k === "dialogue" && <DialoguePanel />}
       {k === "custom" ? <CustomPanel /> : <AddToSlide />}
       {slide.tpl && <TemplateSlideOrder i={slide.i!} />}
       {withStyle && style.key && <StyleSection key={style.key} postKey={style.key} note={style.note} />}

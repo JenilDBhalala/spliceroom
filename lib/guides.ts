@@ -113,6 +113,7 @@ export const GUIDES: Guide[] = [
           "Caption above: a line of plain text in a white bar above the picture. Easier to read with longer jokes.",
           "Movie scene: a still between black letterbox bars with a subtitle line, for quotes and movie jokes.",
           "This vs that: two pictures side by side with a label each, for comparisons and before and after.",
+          "Photo dialogue: two to eight pictures in one post with a line on each, for conversations and reactions.",
           "Tweet style: the joke as a post card, when the words are the whole joke.",
         ],
       },

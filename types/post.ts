@@ -11,7 +11,8 @@ export type FormatId =
   | "quote"
   | "compare"
   | "follow"
-  | "scene";
+  | "scene"
+  | "dialogue";
 
 /** Output shape: portrait feed post, square post, or story / reel cover. */
 /** 4:5, 3:4 (the profile grid's shape), 1:1 and 9:16. */
@@ -429,6 +430,32 @@ export interface ComparePost {
   vs: boolean;
 }
 
+/** One photo of a dialogue post, with the line said in it. */
+export interface DialoguePanel {
+  id: string;
+  img: ImageSlot;
+  /** Empty = just the photo. */
+  text: string;
+}
+
+/** Several photos in one post, each with its own line of dialogue. */
+export interface DialoguePost {
+  /** Show @pagename in a corner. */
+  watermark?: boolean;
+  /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
+  extras?: Extras;
+  /** Text blocks the user dragged or resized on the preview. */
+  moves?: TextMoves;
+  /** Text blocks the user restyled one by one. */
+  looks?: TextLooks;
+  style: TextStyle;
+  /** One photo per row, or two. */
+  layout: "stack" | "grid";
+  /** Text above all the photos; empty = hidden. */
+  caption: string;
+  panels: DialoguePanel[];
+}
+
 /** A free-form text block on the blank canvas or on top of a template. Position is its center, as a fraction of the slide. */
 export interface TextLayer {
   kind: "text";
@@ -521,11 +548,12 @@ export interface Posts {
   quote: QuotePost;
   compare: ComparePost;
   scene: ScenePost;
+  dialogue: DialoguePost;
   follow: FollowPost;
 }
 
 /** Templates that can be added to a carousel as a slide of their own. */
-export type SlideTemplate = "custom" | "compare" | "quote" | "tweet" | "meme" | "scene" | "headline" | "poster" | "timeline";
+export type SlideTemplate = "custom" | "compare" | "quote" | "tweet" | "meme" | "scene" | "dialogue" | "headline" | "poster" | "timeline";
 /** A template used as one slide of a carousel, with its own copy of that template's content. */
 export type TemplateSlide = { [K in SlideTemplate]: { kind: K; post: Posts[K] } }[SlideTemplate];
 
@@ -549,7 +577,8 @@ export type SlideKind =
   | "quote"
   | "compare"
   | "follow"
-  | "scene";
+  | "scene"
+  | "dialogue";
 
 export interface Slide {
   kind: SlideKind;

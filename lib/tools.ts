@@ -272,12 +272,12 @@ export const TOOLS: Tool[] = [
     name: "Instagram post maker",
     title: "Instagram Post Maker: free, no watermark",
     description:
-      "Design Instagram posts online for free: start blank, from 13 templates or 65+ ready-made ideas. Add text, photos and stickers, then save to your phone.",
+      "Design Instagram posts online for free: start blank, from 14 templates or 65+ ready-made ideas. Add text, photos and stickers, then save to your phone.",
     h1: "Free Instagram post maker",
     lead: "Start from a blank canvas, a template or a ready-made idea for your kind of page. Add your photos and words, and save a post that's ready to share.",
     cta: "Make a post",
     steps: [
-      ["Pick a starting point", "A blank canvas, one of 13 templates, or a ready-made idea for your kind of page."],
+      ["Pick a starting point", "A blank canvas, one of 14 templates, or a ready-made idea for your kind of page."],
       ["Make it yours", "Tap any text to change it, drag things where you want them, and swap in your photos."],
       ["Save and post", "On a phone, save straight to your photos or share to Instagram. On a computer, download or copy it."],
     ],

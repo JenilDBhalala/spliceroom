@@ -6,7 +6,7 @@ import { templateInfo } from "@/lib/templates";
 import { useRedrawTick } from "@/lib/useRedrawTick";
 
 /** Templates offered as a carousel slide, most useful first. */
-const CHOICES: SlideTemplate[] = ["compare", "quote", "tweet", "meme", "scene", "headline", "poster", "timeline", "custom"];
+const CHOICES: SlideTemplate[] = ["compare", "quote", "tweet", "meme", "scene", "dialogue", "headline", "poster", "timeline", "custom"];
 
 /** Each carousel's own slide: what it's called and which kind to show for it. */
 const OWN: Record<"list" | "news" | "lessons", { name: string; kind: SlideKind }> = {

@@ -13,7 +13,7 @@ import { COMMON_FAQS, TOOLS } from "@/lib/tools";
 const FAQS: [string, string][] = [
   [
     "What can I make with Spliceroom?",
-    "Memes, subtitle memes, tweet-style posts, quote cards, this vs that comparisons, top lists, tips carousels, story carousels, timelines, headlines and announcements, movie-style posters, follow cards, and anything else on the blank canvas.",
+    "Memes, subtitle memes, tweet-style posts, quote cards, this vs that comparisons, multi-photo dialogues, top lists, tips carousels, story carousels, timelines, headlines and announcements, movie-style posters, follow cards, and anything else on the blank canvas.",
   ],
   ...COMMON_FAQS,
   ["Can I go back to a post I made?", "Yes. Every post you download is kept under My posts on this device. Open the editor's \"What do you want to make?\" picker and its My posts tab to open one again."],

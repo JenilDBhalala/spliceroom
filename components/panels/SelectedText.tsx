@@ -45,6 +45,7 @@ const NAMES: Record<string, string> = {
 
 function nameOf(key: string) {
   const [, part] = key.split(".");
+  if (part.startsWith("line:")) return "Dialogue";
   const m = /^([a-zA-Z]+)(\d+)$/.exec(part);
   if (m) return `${NAMES[m[1]] ?? m[1]} (row ${+m[2] + 1})`;
   return NAMES[part] ?? part;

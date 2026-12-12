@@ -1,6 +1,6 @@
 import type { Region, RenderState } from "@/types/post";
 import {
-  type Ctx, accentOf, blockH, drawCover, drawLines, boxFor, fitStyled, fitText, fontFace, imageOf, leadOf, linesBox, lookOf, movable, shadowOff, shadowOn, toks,
+  type Ctx, accentOf, blockH, drawCover, drawLines, drawSubtitle, boxFor, fitStyled, fitText, fontFace, imageOf, leadOf, linesBox, lookOf, movable, shadowOff, shadowOn, toks,
 } from "./helpers";
 
 /** Still height for each letterbox: none fills the slide; the others are 1.85:1 and 2.39:1 film frames. */
@@ -61,24 +61,7 @@ export function scene(ctx: Ctx, { brand, posts, frame }: RenderState): Region[] 
     const face = ctx.font;
     movable(ctx, "subtitle", linesBox(fit, W / 2, top, slh), () => {
       ctx.font = face;
-      // A thin dark edge and soft shadow, like burned-in subtitles.
-      ctx.shadowColor = "rgba(0,0,0,.85)";
-      ctx.shadowBlur = 6;
-      ctx.shadowOffsetY = 2;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(0,0,0,.6)";
-      ctx.lineWidth = Math.max(2, fit.size * 0.08);
-      fit.lines.forEach((L, i) => {
-        let x = W / 2 - L.w / 2;
-        const y = top + fit.size * 0.74 + i * fit.size * slh;
-        L.words.forEach((wd, k) => {
-          if (k && !wd.join) x += fit.sp;
-          ctx.strokeText(wd.t, x, y);
-          x += wd.w;
-        });
-      });
-      shadowOff(ctx);
-      drawLines(ctx, fit, W / 2, top, slh, sub.color, accentOf(brand, sub));
+      drawSubtitle(ctx, fit, W / 2, top, slh, sub.color, accentOf(brand, sub));
     });
     ctx.restore();
   }

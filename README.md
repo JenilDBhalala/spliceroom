@@ -1,6 +1,6 @@
 # Spliceroom
 
-Make Instagram posts from templates, or anything you like on the blank canvas (free text and photo layers): memes, tweet/X posts, quotes, comparisons, movie posters, movie lists, lessons, timelines, news and a follow card. Pick a template and a size (4:5, 3:4, 1:1 or 9:16), add photos and text, tweak the text style (29 fonts), and save PNG or JPG files (carousels as a zip; on phones, Save offers the share sheet, to save to Photos or post straight to Instagram, or a file download). Works on phones, and your work is saved in the browser.
+Make Instagram posts from templates, or anything you like on the blank canvas (free text and photo layers): memes, tweet/X posts, quotes, comparisons, photo dialogues, movie posters, movie lists, lessons, timelines, news and a follow card. Pick a template and a size (4:5, 3:4, 1:1 or 9:16), add photos and text, tweak the text style (29 fonts), and save PNG or JPG files (carousels as a zip; on phones, Save offers the share sheet, to save to Photos or post straight to Instagram, or a file download). Works on phones, and your work is saved in the browser.
 
 ```bash
 npm install

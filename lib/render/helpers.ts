@@ -576,6 +576,27 @@ export function drawLines(
   });
 }
 
+/** Draws wrapped lines centered on `x0` like burned-in subtitles: a thin dark edge and a soft shadow. Set the font first. */
+export function drawSubtitle(ctx: Ctx, res: Wrapped, x0: number, top: number, lh: number, color: string, emColor: string) {
+  ctx.shadowColor = "rgba(0,0,0,.85)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(0,0,0,.6)";
+  ctx.lineWidth = Math.max(2, res.size * 0.08);
+  res.lines.forEach((L, i) => {
+    let x = x0 - L.w / 2;
+    const y = top + res.size * 0.74 + i * res.size * lh;
+    L.words.forEach((wd, k) => {
+      if (k && !wd.join) x += res.sp;
+      ctx.strokeText(wd.t, x, y);
+      x += wd.w;
+    });
+  });
+  shadowOff(ctx);
+  drawLines(ctx, res, x0, top, lh, color, emColor);
+}
+
 /** Instagram-style blue verified badge centered on (x, y); `s` scales the 25px-radius original. */
 export function verifiedBadge(ctx: Ctx, x: number, y: number, s = 1, color = "#3897f0") {
   ctx.fillStyle = color;

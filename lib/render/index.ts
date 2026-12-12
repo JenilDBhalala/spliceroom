@@ -13,6 +13,7 @@ import { compare } from "./compare";
 import { follow } from "./follow";
 import { custom, drawLayers } from "./custom";
 import { scene } from "./scene";
+import { dialogue } from "./dialogue";
 
 export { W, FRAMES } from "./helpers";
 
@@ -21,14 +22,14 @@ type Renderer = (ctx: Ctx, state: RenderState, slide: Slide) => Region[];
 const RENDERERS: Record<SlideKind, Renderer> = {
   custom,
   hlCover, hlClean, listCover, listItem, newsCover, newsStory, lessonsCover, lessonItem, timeline, poster, meme, tweet, quote, compare,
-  follow, scene,
+  follow, scene, dialogue,
 };
 
 /** The post whose text moves each slide kind uses (the blank canvas has layers instead). */
 export const POST_OF: Record<Exclude<SlideKind, "custom">, Exclude<keyof Posts, "custom">> = {
   hlCover: "headline", hlClean: "headline", listCover: "list", listItem: "list", newsCover: "news", newsStory: "news",
   lessonsCover: "lessons", lessonItem: "lessons", timeline: "timeline", poster: "poster", meme: "meme", tweet: "tweet",
-  quote: "quote", compare: "compare", follow: "follow", scene: "scene",
+  quote: "quote", compare: "compare", follow: "follow", scene: "scene", dialogue: "dialogue",
 };
 
 /** Slides with a "Swipe" tag or years in the bottom-right corner put the page name bottom-left instead. */
@@ -44,6 +45,7 @@ const SINGLE: Partial<Record<FormatId, Pick<Slide, "kind" | "label">>> = {
   quote: { kind: "quote", label: "Quote" },
   compare: { kind: "compare", label: "Comparison" },
   scene: { kind: "scene", label: "Scene" },
+  dialogue: { kind: "dialogue", label: "Dialogue" },
 };
 
 /** The slide kind each template draws when it's added to a carousel as a slide, and its strip label. */
@@ -54,6 +56,7 @@ export const TEMPLATE_SLIDE: Record<SlideTemplate, { kind: SlideKind; label: str
   tweet: { kind: "tweet", label: "Post" },
   meme: { kind: "meme", label: "Meme" },
   scene: { kind: "scene", label: "Scene" },
+  dialogue: { kind: "dialogue", label: "Dialogue" },
   headline: { kind: "hlCover", label: "Headline" },
   poster: { kind: "poster", label: "Poster" },
   timeline: { kind: "timeline", label: "Timeline" },

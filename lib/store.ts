@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { create } from "zustand";
 import { persist, type PersistStorage, type StorageValue } from "zustand/middleware";
 import type {
-  Brand, CustomPost, FormatId, Framing, ImageLayer, ImageSlot, Layer, Lesson, ListItem, PostSize, Posts, RenderState, Slide, SlideTemplate,
+  Brand, CustomPost, DialoguePanel, FormatId, Framing, ImageLayer, ImageSlot, Layer, Lesson, ListItem, PostSize, Posts, RenderState, Slide, SlideTemplate,
   SlotPath, Story, StyledKey, TemplateSlide, TextBlock, TextLayer, TextStyle, TimelineRow,
 } from "@/types/post";
 import { DRAFT_KEY, idbDel, idbGet, idbSet } from "@/lib/db";
@@ -31,6 +31,9 @@ export const listItem = (label: string, rest: Partial<ListItem> = {}): ListItem 
 export const story = (label: string, text = ""): Story => ({ id: nextId(), img: slot(label), text });
 export const lesson = (label: string, title = "", text = ""): Lesson => ({ id: nextId(), img: slot(label), title, text });
 export const row = (label: string, title = "", year = ""): TimelineRow => ({ id: nextId(), img: slot(label), logo: logoSlot(), title, year });
+export const dialoguePanel = (label: string, text = ""): DialoguePanel => ({ id: nextId(), img: slot(label), text });
+/** How many photos a dialogue post holds; more than this and the lines get too small to read. */
+export const MAX_PANELS = 8;
 
 /* ---------- defaults (same opening state as the reference) ---------- */
 
@@ -77,6 +80,7 @@ export const DEFAULT_STYLES: Record<StyledKey, TextStyle> = {
   compare: style("Montserrat"),
   follow: style("Anton"),
   scene: style("Archivo", "#ffffff", false),
+  dialogue: { ...style("Archivo", "#ffffff", false), weight: 700 },
 };
 const CAPTION_TEXT = { light: "#111111", dark: "#ffffff" } as const;
 const captionStyle = (bar: "light" | "dark") => style("Archivo", CAPTION_TEXT[bar], false);
@@ -357,6 +361,16 @@ export const defaultPosts = (): Posts => ({
     italic: false,
     caption: "POV: someone asks for your honest opinion",
     watermark: true,
+  },
+  dialogue: {
+    style: DEFAULT_STYLES.dialogue,
+    layout: "stack",
+    caption: "",
+    panels: [
+      dialoguePanel("photo 1", "Are you free this weekend?"),
+      dialoguePanel("photo 2", "Depends. What are we doing?"),
+      dialoguePanel("photo 3", "I'm *moving house*."),
+    ],
   },
 });
 
@@ -884,4 +898,24 @@ export async function loadFileInto(path: SlotPath, file: File | null | undefined
   } catch {
     showToast("Could not read that image.");
   }
+}
+
+/** Puts several photos into the dialogue post at once: empty boxes first, then new ones up to the limit. */
+export async function addDialoguePhotos(files: File[]) {
+  const images = files.filter((f) => f.type.startsWith("image/"));
+  const { showToast } = useEditor.getState();
+  if (!images.length) return showToast("Those files are not images. Use JPG, PNG or WebP.");
+  // The post being edited now, in case another slide is picked while the photos load.
+  const path = scoped(useEditor.getState(), ["posts", "dialogue"]);
+  const read = await Promise.allSettled(images.map(readImageFile));
+  const srcs = read.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const current = getIn<Posts["dialogue"] | undefined>(useEditor.getState(), path)?.panels;
+  if (!current) return;
+  const failed = images.length - srcs.length;
+  const fill = (p: DialoguePanel, src: string): DialoguePanel => ({ ...p, img: { ...p.img, src, zoom: 1, ox: 0, oy: 0 } });
+  const panels = current.map((p) => (p.img.src || !srcs.length ? p : fill(p, srcs.shift()!)));
+  while (srcs.length && panels.length < MAX_PANELS) panels.push(fill(dialoguePanel(`photo ${panels.length + 1}`), srcs.shift()!));
+  useEditor.getState().update(path, { panels });
+  if (srcs.length) showToast(`A post holds up to ${MAX_PANELS} photos, so ${srcs.length} didn't fit.`);
+  else if (failed) showToast(failed === 1 ? "Could not read one of those images." : `Could not read ${failed} of those images.`);
 }
