@@ -10,7 +10,11 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   return (
     <button
       type="button"
-      onClick={() => setThemePref(dark ? "light" : "dark")}
+      onClick={(e) => {
+        // From the button's middle (a keyboard press has no pointer position).
+        const r = e.currentTarget.getBoundingClientRect();
+        setThemePref(dark ? "light" : "dark", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Light theme" : "Dark theme"}
       className={`btn btn-ghost justify-center px-0 ${className}`}

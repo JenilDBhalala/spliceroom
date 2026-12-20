@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { DARK, KEY } from "@/lib/themeScript";
 
 /**
@@ -29,12 +30,45 @@ function apply() {
 
 const listeners = new Set<() => void>();
 
-export function setThemePref(p: ThemePref) {
-  try {
-    localStorage.setItem(KEY, p);
-  } catch {}
-  apply();
-  listeners.forEach((fn) => fn());
+/**
+ * How long the theme circle takes to cover the screen. The circle's area grows with the square of its size,
+ * so a quick reveal looks like a flash; this is slow enough to see it spread, short enough not to hold up a click.
+ */
+const REVEAL_MS = 800;
+/** Starts slow, so the circle is seen leaving the button, then sweeps across and settles. */
+const REVEAL_EASING = "cubic-bezier(.65, 0, .35, 1)";
+
+/**
+ * Saves and applies a theme. Given `from` (the point tapped, in viewport pixels), the new theme spreads out
+ * in a circle from there; browsers without view transitions, and people who ask for less motion, get an instant switch.
+ */
+export function setThemePref(p: ThemePref, from?: { x: number; y: number }) {
+  const change = () => {
+    try {
+      localStorage.setItem(KEY, p);
+    } catch {}
+    apply();
+    // Re-render now, so the new look (the toggle's icon too) is in the picture the transition takes.
+    flushSync(() => listeners.forEach((fn) => fn()));
+  };
+  const same = resolve(p) === document.documentElement.dataset.theme;
+  if (!from || same || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+  const { x, y } = from;
+  // Big enough to reach the farthest corner.
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  // Buttons' own color fades would show old colors at the circle's edge: the circle is the only animation.
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  const t = document.startViewTransition(change);
+  t.finished.finally(() => root.classList.remove("theme-switching"));
+  t.ready
+    .then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: REVEAL_MS, easing: REVEAL_EASING, pseudoElement: "::view-transition-new(root)" },
+      ),
+    )
+    .catch(() => {});
 }
 
 if (typeof window !== "undefined") {

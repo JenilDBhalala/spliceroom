@@ -176,6 +176,16 @@
   }
 }
 
+/* Theme switch: the new theme grows in a circle over the old one (lib/theme.ts), instead of the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-switching * {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
