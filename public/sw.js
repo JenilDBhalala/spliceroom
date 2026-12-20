@@ -2,8 +2,22 @@
 // Pages: network first (always fresh when online), cached copy when offline; the editor (/create)
 // is the fallback for any page that wasn't visited before, so the installed app always opens.
 // Hashed build assets, fonts and icons: cache first (their URLs change when content does).
-const CACHE = "spliceroom-v2";
+// Pages and build files are cached apart, so old builds' files can be dropped without touching the pages.
+const CACHE = "spliceroom-v3";
+const STATIC = "spliceroom-static-v1";
 const OFFLINE_PAGE = "/create";
+/**
+ * Build files kept at most (one build is about 70). Every deploy adds new hashed files and nothing asks for the
+ * old ones again, so without a limit the cache grows with each release. The oldest go first; a file still in use
+ * that gets dropped is fetched and cached again the next time a page asks for it.
+ */
+const STATIC_LIMIT = 300;
+
+async function trimStatic() {
+  const c = await caches.open(STATIC);
+  const keys = await c.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - STATIC_LIMIT)).map((k) => c.delete(k)));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -18,7 +32,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== STATIC).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -55,7 +69,12 @@ self.addEventListener("fetch", (event) => {
           fetch(req).then((res) => {
             if (res.ok) {
               const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(req, copy));
+              event.waitUntil(
+                caches
+                  .open(STATIC)
+                  .then((c) => c.put(req, copy))
+                  .then(trimStatic),
+              );
             }
             return res;
           }),

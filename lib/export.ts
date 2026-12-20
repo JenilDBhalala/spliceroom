@@ -1,6 +1,8 @@
 import JSZip from "jszip";
 import type { FormatId, RenderState, Slide } from "@/types/post";
+import { loadImages } from "@/lib/images";
 import { renderSlide, slidesFor } from "@/lib/render";
+import { fontsSettled } from "@/lib/render/fonts";
 
 type FileType = "png" | "jpg";
 const MIME: Record<FileType, string> = { png: "image/png", jpg: "image/jpeg" };
@@ -11,8 +13,42 @@ const slideBlob = (state: RenderState, slide: Slide, scale: number, type: FileTy
     c.width = state.frame.W * scale;
     c.height = state.frame.H * scale;
     renderSlide(c.getContext("2d")!, state, slide, scale);
-    c.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not encode the image"))), MIME[type], type === "jpg" ? 0.92 : undefined);
+    c.toBlob(
+      (b) => {
+        // Free the canvas now: phone browsers cap the memory all canvases share, and a long carousel at 2× passes it.
+        c.width = c.height = 0;
+        if (b) resolve(b);
+        else reject(new Error("Could not encode the image"));
+      },
+      MIME[type],
+      type === "jpg" ? 0.92 : undefined,
+    );
   });
+
+/** Every photo (`src`) in a part of the editor state. */
+function photosIn(v: unknown, out = new Set<string>()): Set<string> {
+  if (v && typeof v === "object") {
+    for (const [k, x] of Object.entries(v)) {
+      if (k === "src" && typeof x === "string") out.add(x);
+      else photosIn(x, out);
+    }
+  }
+  return out;
+}
+
+/**
+ * Waits until the post's photos are decoded and its fonts loaded. Drawing never waits (a photo still decoding
+ * shows its placeholder, a font still loading its fallback), which is fine on screen but not in a saved file.
+ */
+export async function whenDrawable(state: RenderState, fmt: FormatId, slides: Slide[] = slidesFor(fmt, state.posts)) {
+  await loadImages(photosIn([state.brand, state.posts[fmt]]));
+  // A small dry run asks for every font the slides use.
+  const c = document.createElement("canvas");
+  c.width = c.height = 8;
+  for (const sl of slides) renderSlide(c.getContext("2d")!, state, sl, 8 / state.frame.W);
+  c.width = c.height = 0;
+  await fontsSettled();
+}
 
 function saveBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -28,6 +64,7 @@ function saveBlob(filename: string, blob: Blob) {
 /** The post's slides as image files: `page-meme-1080x1350-2026-11-29.png`, or `01-cover.jpg`, `02-…` for a carousel. */
 export async function postFiles(state: RenderState, fmt: FormatId) {
   const slides = slidesFor(fmt, state.posts);
+  await whenDrawable(state, fmt, slides);
   const scale = state.brand.exportScale ?? 2;
   const type = state.brand.exportFormat ?? "png";
   const stamp = new Date().toISOString().slice(0, 10);
@@ -63,9 +100,10 @@ export function canShareFiles(files: File[]) {
 }
 
 /** Puts one slide on the clipboard as a PNG (clipboards take PNG only). Resolves false where images can't be copied. */
-export async function copySlide(state: RenderState, slide: Slide): Promise<boolean> {
+export async function copySlide(state: RenderState, fmt: FormatId, slide: Slide): Promise<boolean> {
   if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) return false;
   // The blob goes in as a promise, so Safari still counts the click that started the copy.
-  await navigator.clipboard.write([new ClipboardItem({ "image/png": slideBlob(state, slide, state.brand.exportScale ?? 2) })]);
+  const blob = whenDrawable(state, fmt, [slide]).then(() => slideBlob(state, slide, state.brand.exportScale ?? 2));
+  await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
   return true;
 }

@@ -196,7 +196,7 @@ export default function SlidePanel() {
   const mode = useEditor((s) => s.mode);
   return (
     <aside
-      aria-live="polite"
+      aria-label={mode === "brand" ? "My page" : "Slide settings"}
       className="flex min-w-0 flex-col gap-[18px] overflow-auto border-l border-line bg-panel pt-5 pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(40px+env(safe-area-inset-bottom,0px))] pl-5"
     >
       {mode === "brand" ? <BrandPanel /> : <SlideFields />}

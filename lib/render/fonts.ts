@@ -114,7 +114,10 @@ export function fontFace(key: FontKey, size: number, weight?: number | null) {
 
 // Fonts load the first time a weight is drawn (core defaults are loaded at boot); redraw when ready.
 const ready = new Set<string>();
-const loading = new Set<string>();
+const loading = new Map<string, Promise<void>>();
+
+/** Resolves once every font that drawing has asked for so far is loaded (or failed), e.g. before saving a file. */
+export const fontsSettled = () => Promise.all(loading.values()).then(() => {});
 
 function ensureFont(d: FontDef, w: number) {
   const key = `${d.id}:${w}`;
@@ -124,15 +127,17 @@ function ensureFont(d: FontDef, w: number) {
     ready.add(key);
     return;
   }
-  loading.add(key);
-  document.fonts
-    .load(face)
-    .catch(() => {})
-    .then(() => {
-      ready.add(key);
-      loading.delete(key);
-      notifyRedraw();
-    });
+  loading.set(
+    key,
+    document.fonts
+      .load(face)
+      .catch(() => {})
+      .then(() => {
+        ready.add(key);
+        loading.delete(key);
+        notifyRedraw();
+      }),
+  );
 }
 
 /** Core faces, loaded before the first render. */

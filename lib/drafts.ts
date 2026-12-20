@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { FormatId, Posts, PostSize } from "@/types/post";
 import { idbGet, idbSet } from "@/lib/db";
+import { whenDrawable } from "@/lib/export";
 import { renderSlide, slidesFor } from "@/lib/render";
 import { renderStateOf, useEditor } from "@/lib/store";
 
@@ -48,23 +49,26 @@ async function write(next: Stored) {
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
-function thumbnail(): string {
-  const s = useEditor.getState();
+function thumbnail(s: ReturnType<typeof useEditor.getState>): string {
   const state = renderStateOf(s);
   const c = document.createElement("canvas");
   c.width = THUMB_W;
   c.height = Math.round((THUMB_W * state.frame.H) / state.frame.W);
   renderSlide(c.getContext("2d")!, state, slidesFor(s.fmt, state.posts)[0], THUMB_W / state.frame.W);
-  return c.toDataURL("image/jpeg", 0.8);
+  const url = c.toDataURL("image/jpeg", 0.8);
+  c.width = c.height = 0;
+  return url;
 }
 
 /** Keeps a copy of the current post, or updates the copy it came from. Returns false if the device is out of room. */
 export async function saveCurrent(): Promise<boolean> {
   await loadSaved();
   const s = useEditor.getState();
+  // The thumbnail shows the first slide, with its photos and fonts.
+  await whenDrawable(renderStateOf(s), s.fmt, slidesFor(s.fmt, s.posts).slice(0, 1));
   const { list, current } = useSaved.getState();
   const id = current[s.fmt] ?? newId();
-  const entry: SavedPost = { id, fmt: s.fmt, size: s.size, post: s.posts[s.fmt as keyof Posts], thumb: thumbnail(), at: Date.now() };
+  const entry: SavedPost = { id, fmt: s.fmt, size: s.size, post: s.posts[s.fmt as keyof Posts], thumb: thumbnail(s), at: Date.now() };
   try {
     await write({ list: [entry, ...list.filter((p) => p.id !== id)].slice(0, LIMIT), current: { ...current, [s.fmt]: id } });
     return true;

@@ -4,6 +4,8 @@ import { renderSlide } from "@/lib/render";
 import { MIN_ZOOM, WRAP_MAX, WRAP_MIN, imageOf, overflow } from "@/lib/render/helpers";
 import { getIn, loadFileInto, slideLayers, useEditor, useRenderState, useSlides } from "@/lib/store";
 import { requestEdit } from "@/lib/editRequest";
+import { toastUndo } from "@/lib/history";
+import { isEmoji } from "@/components/panels/Layers";
 import { useRedrawTick } from "@/lib/useRedrawTick";
 
 type Pt = { x: number; y: number };
@@ -15,6 +17,28 @@ const SNAP_PX = 8;
 
 /** Where a guide line shows while dragging: through the slide's middle, or the text's original spot. */
 type Guide = "center" | "origin" | null;
+
+/** Whether a point is inside a region, turned with it when it's rotated (it turns about its center, as drawn). */
+function inside(r: Region, { x, y }: Pt) {
+  if (r.rotate) {
+    const [cx, cy] = [r.x + r.w / 2, r.y + r.h / 2];
+    const a = (-r.rotate * Math.PI) / 180;
+    const [dx, dy] = [x - cx, y - cy];
+    [x, y] = [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
+  }
+  return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+}
+
+/**
+ * How much one wheel event resizes: a mouse notch (about 100 px) by about 6%, as before. Trackpads send many
+ * small events, scaled by how far they moved, so a pinch or swipe zooms smoothly instead of racing.
+ */
+function wheelFactor(e: WheelEvent) {
+  const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  // A trackpad pinch arrives as a wheel event with Ctrl held and small deltas: give it more pull per pixel.
+  const k = e.ctrlKey ? 0.01 : 0.0006;
+  return Math.exp(-Math.max(-100, Math.min(100, px)) * k);
+}
 
 /** `v` pulled onto the first target within `within`; says which target it took. */
 function snapTo(v: number, targets: [number, Exclude<Guide, null>][], within: number): [number, Guide] {
@@ -124,7 +148,7 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
   // Canvas layers stack in order (front wins); in templates the smallest thing under the pointer wins,
   // so text and inset photos can be grabbed on top of a full-slide photo.
   const hit = ({ x, y }: Pt) => {
-    const hits = regionsRef.current.filter((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    const hits = regionsRef.current.filter((r) => inside(r, { x, y }));
     if (hits.some((r) => r.layer)) return hits[hits.length - 1];
     return hits.sort((a, b) => a.w * a.h - b.w * b.h)[0];
   };
@@ -160,7 +184,7 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
       const reg = hit(toCanvas(e));
       if (!reg) return;
       e.preventDefault();
-      setScale(reg, scaleOf(reg) * (e.deltaY < 0 ? 1.06 : 1 / 1.06));
+      setScale(reg, scaleOf(reg) * wheelFactor(e));
     };
     cv.addEventListener("wheel", onWheel, { passive: false });
     return () => cv.removeEventListener("wheel", onWheel);
@@ -188,6 +212,7 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
       } else if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
         st.removeLayer(l.id);
+        toastUndo(`${l.kind === "image" ? "Photo" : isEmoji(l.text) ? "Sticker" : "Text"} deleted.`);
       } else if (e.key === "Escape") st.setLayerSel(null);
     };
     addEventListener("keydown", onKey);

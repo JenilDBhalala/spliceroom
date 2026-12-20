@@ -132,7 +132,7 @@ function Editor({ layer, path, index, count }: EditorProps<Layer> & { index: num
   );
 }
 
-const isEmoji = (t: string) => /^\p{Extended_Pictographic}[\p{Extended_Pictographic}‍️\s]*$/u.test(t.trim());
+export const isEmoji = (t: string) => /^\p{Extended_Pictographic}[\p{Extended_Pictographic}‍️\s]*$/u.test(t.trim());
 
 const ALIGNS = [
   ["left", "Left"],

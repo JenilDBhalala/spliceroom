@@ -18,7 +18,7 @@ function CopyButton() {
   const copy = async () => {
     const s = useEditor.getState();
     try {
-      await copySlide(renderStateOf(s), slides[sel]);
+      await copySlide(renderStateOf(s), s.fmt, slides[sel]);
       s.showToast(slides.length > 1 ? `Slide ${sel + 1} copied. Paste it anywhere.` : "Copied. Paste it anywhere.");
       track("copy", { template: s.fmt });
     } catch {

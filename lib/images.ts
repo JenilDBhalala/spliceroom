@@ -42,15 +42,39 @@ export function onImageLoaded(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-export function readImageFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
+/**
+ * Longest side a photo is kept at. Downloads are at most 2160 px wide, so a phone camera's 48 MP original
+ * (8000+ px) only costs memory, which crashes phone browsers with a few photos, and device storage.
+ */
+const MAX_SIDE = 3200;
+
+export async function readImageFile(file: File): Promise<string> {
+  const src = await new Promise<string>((resolve, reject) => {
     const fr = new FileReader();
-    fr.onload = () =>
-      loadImage(fr.result as string).then(() => resolve(fr.result as string), reject);
+    fr.onload = () => resolve(fr.result as string);
     fr.onerror = () => reject(fr.error);
     fr.readAsDataURL(file);
   });
+  const im = await loadImage(src);
+  const k = MAX_SIDE / Math.max(im.naturalWidth, im.naturalHeight);
+  if (!(k < 1)) return src;
+  const c = document.createElement("canvas");
+  c.width = Math.round(im.naturalWidth * k);
+  c.height = Math.round(im.naturalHeight * k);
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(im, 0, 0, c.width, c.height);
+  // Camera photos stay JPEG; anything that may be see-through (PNG, WebP or GIF logos) stays PNG.
+  const out = /jpe?g|heic|heif/.test(file.type) ? c.toDataURL("image/jpeg", 0.92) : c.toDataURL("image/png");
+  c.width = c.height = 0;
+  // Let the full-size copy go.
+  cache.delete(src);
+  await loadImage(out);
+  return out;
 }
+
+/** Decodes every image in `srcs` (ones that fail are skipped), so a render can draw them all. */
+export const loadImages = (srcs: Iterable<string>) => Promise.allSettled([...srcs].map(loadImage)).then(() => {});
 
 /** Ask canvases to redraw (e.g. after web fonts finish loading). */
 export function notifyRedraw() {

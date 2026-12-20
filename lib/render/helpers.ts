@@ -506,25 +506,45 @@ export function toks(text: string, upper = true): Token[] {
   return out;
 }
 
+/** Scripts written without spaces between words (Chinese, Japanese, Thai, Lao, Khmer, Myanmar), which wrap inside a "word". */
+const NO_SPACES = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+let segmenter: Intl.Segmenter | null | undefined;
+/** Where a run of such text may break: at its words (the browser knows them), else between any two characters. */
+function pieces(t: string): string[] {
+  segmenter ??= typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "word" }) : null;
+  const parts = segmenter ? [...segmenter.segment(t)].map((s) => s.segment) : Array.from(t);
+  // Punctuation stays on the end of the piece before it, so a line never starts with "。" or "、".
+  const out: string[] = [];
+  for (const p of parts) {
+    if (out.length && !/[\p{L}\p{N}]/u.test(p)) out[out.length - 1] += p;
+    else out.push(p);
+  }
+  return out;
+}
+
 export function wrap(ctx: Ctx, tk: Token[], maxW: number): Wrapped {
   const sp = ctx.measureText(" ").width;
   const lines: Line[] = [{ w: 0, words: [] }];
   let over = false;
+  const place = (t: string, em: boolean, join: boolean | undefined, breakable: boolean) => {
+    const w = ctx.measureText(t).width;
+    if (w > maxW) over = true;
+    let L = lines[lines.length - 1];
+    // Joined words stay on the previous word's line, except the pieces of text written without spaces.
+    if (L.words.length && (!join || breakable) && L.w + (join ? 0 : sp) + w > maxW) {
+      L = { w: 0, words: [] };
+      lines.push(L);
+    }
+    L.w += (L.words.length && !join ? sp : 0) + w;
+    L.words.push({ t, em, w, join });
+  };
   for (const t of tk) {
     if (t.br) {
       lines.push({ w: 0, words: [] });
       continue;
     }
-    const w = ctx.measureText(t.t).width;
-    if (w > maxW) over = true;
-    let L = lines[lines.length - 1];
-    // Joined words stay on the previous word's line.
-    if (L.words.length && !t.join && L.w + sp + w > maxW) {
-      L = { w: 0, words: [] };
-      lines.push(L);
-    }
-    L.w += (L.words.length && !t.join ? sp : 0) + w;
-    L.words.push({ t: t.t, em: t.em, w, join: t.join });
+    if (NO_SPACES.test(t.t)) pieces(t.t).forEach((p, j) => place(p, t.em, j ? true : t.join, j > 0));
+    else place(t.t, t.em, t.join, false);
   }
   return { lines: lines.filter((l) => l.words.length), sp, over, size: 0 };
 }

@@ -693,7 +693,8 @@ export const useEditor = create<EditorState>()(
           style: p.style.color === from.color ? { ...p.style, color: to.color } : p.style,
         });
       },
-      select: (sel) => set({ sel, mode: "slide", textSel: null, layerSel: null }),
+      // The photo box touched on the last slide isn't on this one: a paste goes to this slide's photo instead.
+      select: (sel) => set({ sel, mode: "slide", textSel: null, layerSel: null, activeSlot: null }),
       setMode: (mode) => set({ mode }),
       setActiveSlot: (activeSlot) => set({ activeSlot }),
       // Picking a layer shows its settings; clearing the selection leaves the panel as it is.
@@ -806,10 +807,14 @@ export const useEditor = create<EditorState>()(
       },
       deleteItem: (which, i) => {
         const key = SEQUENCE_KEY[which];
-        const arr = [...sequenceOf(get().posts, which)];
+        const post = get().posts[which];
+        const arr = [...sequenceOf(get().posts, which)] as { id: string }[];
         if (arr.length <= 1) return;
-        arr.splice(i, 1);
-        get().update(["posts", which], { [key]: arr });
+        const [gone] = arr.splice(i, 1);
+        // Text and photos added on top of the deleted slide go with it, so their photos don't stay in storage.
+        const extras = { ...post.extras };
+        delete extras[`${SLIDE_KIND[which]}:${gone.id}`];
+        get().update(["posts", which], { [key]: arr, extras });
         set({ sel: Math.max(0, get().sel - 1), activeSlot: null });
       },
       addTimelineRow: () => {
@@ -896,7 +901,7 @@ export async function loadFileInto(path: SlotPath, file: File | null | undefined
   try {
     setImage(path, await readImageFile(file));
   } catch {
-    showToast("Could not read that image.");
+    showToast(/hei[cf]/.test(file.type) ? "This browser can't open HEIC photos. Save it as a JPG first, or pick it from Photos." : "Could not read that image.");
   }
 }
 
