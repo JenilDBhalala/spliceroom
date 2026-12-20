@@ -6,6 +6,10 @@ import { postOf, useEditor, useSlides } from "@/lib/store";
 import { templateInfo } from "@/lib/templates";
 import LegalLinks from "./LegalLinks";
 import BrandPanel from "./panels/BrandPanel";
+import CaptionSection from "./panels/CaptionSection";
+import BulkDialog from "./BulkDialog";
+import { canBulk } from "@/lib/bulk";
+import { useState } from "react";
 import ComparePanel from "./panels/ComparePanel";
 import CustomPanel from "./panels/CustomPanel";
 import DialoguePanel from "./panels/DialoguePanel";
@@ -102,6 +106,8 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
       {k === "custom" ? <CustomPanel /> : <AddToSlide />}
       {slide.tpl && <TemplateSlideOrder i={slide.i!} />}
       {withStyle && style.key && <StyleSection key={style.key} postKey={style.key} note={style.note} />}
+      {canBulk(fmt) && <BulkSection />}
+      <CaptionSection />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <span className="flex items-center gap-2 text-xs text-muted">
           <i aria-hidden className="inline-block size-2 rounded-full bg-accent" />
@@ -121,6 +127,20 @@ export function SlideFields({ withStyle = true }: { withStyle?: boolean }) {
       </div>
       <LegalLinks />
     </>
+  );
+}
+
+/** "Make many posts from a list" for templates whose words fit on one line. */
+function BulkSection() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Group title="Make many at once">
+      <Note>Paste a list and get one post per line, all in this look. Good for a week or a month of posts in one go.</Note>
+      <button type="button" className="btn btn-small self-start" onClick={() => setOpen(true)}>
+        Make many posts from a list
+      </button>
+      <BulkDialog open={open} onClose={() => setOpen(false)} />
+    </Group>
   );
 }
 

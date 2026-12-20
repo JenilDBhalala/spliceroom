@@ -8,6 +8,7 @@ import { GUIDES } from "@/lib/guides";
 import { IDEA_CATEGORIES, ideasIn } from "@/lib/ideas";
 import { CONTACT_EMAIL, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_PROFILES, SITE_URL } from "@/lib/site";
 import { TEMPLATES } from "@/lib/templates";
+import { SPLIT_TOOLS } from "@/lib/splitTools";
 import { COMMON_FAQS, TOOLS } from "@/lib/tools";
 
 const FAQS: [string, string][] = [
@@ -184,6 +185,14 @@ export default function Home() {
           </h2>
           <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {TOOLS.map((t) => (
+              <li key={t.slug}>
+                <Link href={`/${t.slug}`} className="flex h-full flex-col gap-1.5 rounded-xl border border-line bg-panel p-4 hover:border-muted">
+                  <span className="font-semibold">{t.h1}</span>
+                  <span className="line-clamp-2 text-sm leading-snug text-muted">{t.lead}</span>
+                </Link>
+              </li>
+            ))}
+            {SPLIT_TOOLS.map((t) => (
               <li key={t.slug}>
                 <Link href={`/${t.slug}`} className="flex h-full flex-col gap-1.5 rounded-xl border border-line bg-panel p-4 hover:border-muted">
                   <span className="font-semibold">{t.h1}</span>

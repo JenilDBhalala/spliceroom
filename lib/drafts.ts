@@ -93,6 +93,28 @@ export async function deleteSaved(id: string) {
   await write({ list: list.filter((p) => p.id !== id), current: keep }).catch(() => {});
 }
 
+/**
+ * Adds posts from a backup to My posts. A post already here (same id) keeps whichever copy is newer.
+ * Returns how many were new, or -1 if the device is out of room.
+ */
+export async function importSaved(posts: SavedPost[]): Promise<number> {
+  await loadSaved();
+  const { list, current } = useSaved.getState();
+  const byId = new Map(list.map((p) => [p.id, p]));
+  let added = 0;
+  for (const p of posts) {
+    const have = byId.get(p.id);
+    if (!have) added++;
+    if (!have || p.at > have.at) byId.set(p.id, p);
+  }
+  try {
+    await write({ list: [...byId.values()].sort((a, b) => b.at - a.at).slice(0, LIMIT), current });
+    return added;
+  } catch {
+    return -1;
+  }
+}
+
 /** After "Start over", the template's next work is a new post, not an edit of the last saved one. */
 export async function forgetCurrent(fmt: FormatId) {
   // Load first: writing before the saved list is read would replace it with an empty one.

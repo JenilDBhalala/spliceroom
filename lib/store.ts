@@ -753,6 +753,8 @@ export const useEditor = create<EditorState>()(
         // Text and photos added on top of the main template stay there: a slide keeps its own.
         const copy = structuredClone(posts[kind]) as Posts[typeof kind] & { extras?: unknown };
         delete copy.extras;
+        // The caption belongs to the whole carousel, not to one slide.
+        delete copy.igCaption;
         const tpl = { kind, post: copy } as TemplateSlide;
         const arr = sequenceOf(posts, fmt);
         const n = arr.length + 1;
@@ -832,7 +834,7 @@ export const useEditor = create<EditorState>()(
     {
       name: DRAFT_KEY,
       storage: draftStorage,
-      partialize: (s): Persisted => ({ brand: s.brand, posts: s.posts, size: s.size, fmt: s.fmt }),
+      partialize: (s): Persisted => savedWorkOf(s),
       merge: (persisted, current) => {
         firstVisit = !persisted;
         return applyLink(persisted ? mergeSaved(persisted as Partial<Persisted>, current) : current);
@@ -847,6 +849,21 @@ if (typeof window !== "undefined") {
   useEditor.persist.onFinishHydration(() => {
     if (linked) useEditor.setState({});
   });
+}
+
+/** The saved part of the editor: what a backup file holds. */
+export type SavedWork = Persisted;
+
+export const savedWorkOf = (s: EditorState): SavedWork => ({ brand: s.brand, posts: s.posts, size: s.size, fmt: s.fmt });
+
+/**
+ * Puts work from a backup in place of the current work, merged like a saved draft: each template in the backup
+ * replaces this device's, and one the backup doesn't have (made before it existed) keeps what's here.
+ * It's one change, so Undo brings the old work back.
+ */
+export function restoreWork(saved: Partial<SavedWork>) {
+  const merged = mergeSaved(saved, useEditor.getState());
+  useEditor.setState({ brand: merged.brand, posts: merged.posts, size: merged.size, fmt: merged.fmt, sel: 0, mode: "slide", activeSlot: null, textSel: null, layerSel: null });
 }
 
 /* ---------- hooks and shared actions ---------- */

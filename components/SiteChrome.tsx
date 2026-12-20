@@ -2,6 +2,7 @@ import Link from "next/link";
 import { GUIDES } from "@/lib/guides";
 import { IDEA_CATEGORIES } from "@/lib/ideas";
 import { CONTACT_EMAIL, INSTAGRAM_URL, SITE_NAME } from "@/lib/site";
+import { SPLIT_TOOLS } from "@/lib/splitTools";
 import { TOOLS } from "@/lib/tools";
 import LegalLinks from "./LegalLinks";
 import LogoMark from "./LogoMark";
@@ -34,7 +35,7 @@ export function SiteFooter() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 pt-8 pb-[max(24px,env(safe-area-inset-bottom,0px))] text-sm">
         <div className="grid gap-6 sm:grid-cols-3">
-          <FooterLinks title="Free tools" links={TOOLS.map((t) => [`/${t.slug}`, t.name])} />
+          <FooterLinks title="Free tools" links={[...TOOLS.map((t): [string, string] => [`/${t.slug}`, t.name]), ...SPLIT_TOOLS.map((t): [string, string] => [`/${t.slug}`, t.name])]} />
           <FooterLinks title="Post ideas" links={[["/ideas", "All ideas"], ...IDEA_CATEGORIES.map((c): [string, string] => [`/ideas/${c.slug}`, c.name])]} />
           <FooterLinks title="Guides" links={GUIDES.map((g) => [`/guides/${g.slug}`, g.h1])} />
         </div>

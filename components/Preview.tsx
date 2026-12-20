@@ -7,6 +7,7 @@ import { requestEdit } from "@/lib/editRequest";
 import { toastUndo } from "@/lib/history";
 import { isEmoji } from "@/components/panels/Layers";
 import { useRedrawTick } from "@/lib/useRedrawTick";
+import SafeZones from "./SafeZones";
 
 type Pt = { x: number; y: number };
 
@@ -81,6 +82,7 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
   const [selBox, setSelBox] = useState<Region | null>(null);
   const layerSel = useEditor((s) => s.layerSel);
   const textSel = useEditor((s) => s.textSel?.key ?? null);
+  const size = useEditor((s) => s.size);
   // Guide lines while the dragged thing sits snapped: vertical (v) and horizontal (h).
   const [guides, setGuidesState] = useState<{ v: Guide; h: Guide }>({ v: null, h: null });
   const guidesRef = useRef(guides);
@@ -390,6 +392,7 @@ export default function Preview({ fit = false, onItemTap }: { fit?: boolean; onI
           if (target) loadFileInto(target, e.dataTransfer.files[0]);
         }}
       />
+      <SafeZones size={size} />
       {/* Snap guides: a solid line through the slide's middle, a fainter dashed one on the text's original spot. */}
       {dragging && selBox && guides.v && (
         <div

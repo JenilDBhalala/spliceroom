@@ -11,6 +11,7 @@ import { takeLinkedIdea, useEditor } from "@/lib/store";
 import { useIsPhone } from "@/lib/useMediaQuery";
 import MobileShell from "./mobile/MobileShell";
 import Preview from "./Preview";
+import { SafeZonesButton } from "./SafeZones";
 import SlidePanel from "./SlidePanel";
 import SlideStrip from "./SlideStrip";
 import Toast from "./Toast";
@@ -84,6 +85,7 @@ export default function Editor({ onReady }: { onReady?: () => void }) {
       <main className="grid min-h-0 grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_400px]">
         <section className="flex min-w-0 flex-col items-center gap-3.5 overflow-auto px-[max(16px,env(safe-area-inset-left,0px))] py-[22px]">
           <Preview />
+          <SafeZonesButton />
           <p className="text-center text-[12.5px] text-muted">
             {fmt === "custom"
               ? `Click text or a photo on the post to select it. Drag to move it, scroll on it to resize. ${MOD_KEY}Z undoes.`

@@ -5,6 +5,8 @@ import { useConsentAnswered } from "@/lib/useConsentAnswered";
 import { isFirstVisit, opensPicker, useEditor, useSlides } from "@/lib/store";
 import { SIZE_ICONS, SIZE_OPTIONS, templateInfo } from "@/lib/templates";
 import { useInstallPrompt } from "@/lib/useInstallPrompt";
+import { setViewPref, useViewPrefs } from "@/lib/viewPrefs";
+import Toggle from "@/components/fields/Toggle";
 import Segmented from "@/components/fields/Segmented";
 import LogoMark from "@/components/LogoMark";
 import BrandPanel, { FILE_TYPES } from "@/components/panels/BrandPanel";
@@ -169,6 +171,7 @@ function SizeSheet() {
   const scale = useEditor((s) => s.brand.exportScale);
   const format = useEditor((s) => s.brand.exportFormat);
   const update = useEditor((s) => s.update);
+  const safeZones = useViewPrefs((s) => s.safeZones);
   return (
     <>
       <div role="radiogroup" aria-label="Post size" className="grid grid-cols-4 gap-2">
@@ -194,6 +197,8 @@ function SizeSheet() {
           </button>
         ))}
       </div>
+      <Toggle label="Show safe zones on the post" checked={safeZones} onChange={(v) => setViewPref({ safeZones: v })} />
+      <Note>Shades where Instagram&apos;s buttons and caption cover a story or reel, and what your profile grid cuts off. Only on screen, never in the saved post.</Note>
       <Segmented
         label="Download quality"
         value={String(scale) as "1" | "2"}

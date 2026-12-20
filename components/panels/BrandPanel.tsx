@@ -1,4 +1,7 @@
+import { useRef, useState } from "react";
 import type { Brand } from "@/types/post";
+import { downloadBackup, restoreBackup } from "@/lib/backup";
+import { toastUndo } from "@/lib/history";
 import { deleteAllData } from "@/lib/reset";
 import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { useEditor } from "@/lib/store";
@@ -84,6 +87,7 @@ export default function BrandPanel({ inSheet = false }: { inSheet?: boolean }) {
       </Group>
       <Group title="Your data">
         <Note>Your posts, photos and settings are saved only in this browser. Nothing is uploaded.</Note>
+        <Backup />
         <button
           type="button"
           className="btn btn-small btn-ghost btn-danger self-start"
@@ -97,5 +101,60 @@ export default function BrandPanel({ inSheet = false }: { inSheet?: boolean }) {
       </Group>
       <LegalLinks />
     </>
+  );
+}
+
+/**
+ * Download everything as one file, or open such a file: the way to keep work safe from cleared browser data,
+ * or to move it between a phone and a computer.
+ */
+function Backup() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const showToast = useEditor((s) => s.showToast);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const n = await downloadBackup();
+      showToast(`Backup saved${n ? ` with ${n} post${n === 1 ? "" : "s"} from My posts` : ""}. Keep it somewhere safe.`);
+    } catch {
+      showToast("Couldn't make the backup. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const open = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    const r = await restoreBackup(file);
+    setBusy(false);
+    if (!r.ok) return showToast(r.reason);
+    const extra = r.added ? ` and ${r.added} post${r.added === 1 ? "" : "s"} added to My posts` : "";
+    toastUndo(`Backup opened: your work is back${extra}.`);
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-small" disabled={busy} onClick={save}>
+          Download backup
+        </button>
+        <button type="button" className="btn btn-small btn-ghost" disabled={busy} onClick={() => fileRef.current?.click()}>
+          Open a backup
+        </button>
+      </div>
+      <Note>One file with your work, page details and My posts, photos included. Open it here or on another phone or computer to carry on.</Note>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(e) => {
+          void open(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+    </div>
   );
 }

@@ -136,7 +136,13 @@ export interface Brand {
   markAs?: "handle" | "name" | "logo";
 }
 
-export interface HeadlinePost {
+/** What every post keeps besides its design. */
+export interface PostMeta {
+  /** The Instagram caption to post it with (copied when saving); unset = none yet. */
+  igCaption?: string;
+}
+
+export interface HeadlinePost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -174,7 +180,7 @@ export interface ListItem {
   tpl?: TemplateSlide;
 }
 
-export interface ListPost {
+export interface ListPost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -202,7 +208,7 @@ export interface Story {
   tpl?: TemplateSlide;
 }
 
-export interface NewsPost {
+export interface NewsPost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -242,7 +248,7 @@ export interface Lesson {
   tpl?: TemplateSlide;
 }
 
-export interface LessonsPost {
+export interface LessonsPost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -273,7 +279,7 @@ export interface TimelineRow {
   year: string;
 }
 
-export interface TimelinePost {
+export interface TimelinePost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -286,7 +292,7 @@ export interface TimelinePost {
   rows: TimelineRow[];
 }
 
-export interface PosterPost {
+export interface PosterPost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -306,7 +312,7 @@ export interface PosterPost {
   credits: string;
 }
 
-export interface MemePost {
+export interface MemePost extends PostMeta {
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
   extras?: Extras;
   /** Text blocks the user dragged or resized on the preview. */
@@ -331,7 +337,7 @@ export interface MemePost {
   watermark: boolean;
 }
 
-export interface TweetPost {
+export interface TweetPost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -366,7 +372,7 @@ export interface TweetPost {
   date: string;
 }
 
-export interface QuotePost {
+export interface QuotePost extends PostMeta {
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
   extras?: Extras;
   /** Text blocks the user dragged or resized on the preview. */
@@ -390,7 +396,7 @@ export interface QuotePost {
 }
 
 /** A movie still with letterbox bars and subtitles, and an optional caption above. */
-export interface ScenePost {
+export interface ScenePost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -411,7 +417,7 @@ export interface ScenePost {
   caption: string;
 }
 
-export interface ComparePost {
+export interface ComparePost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -439,7 +445,7 @@ export interface DialoguePanel {
 }
 
 /** Several photos in one post, each with its own line of dialogue. */
-export interface DialoguePost {
+export interface DialoguePost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
@@ -513,7 +519,7 @@ export type Layer = TextLayer | ImageLayer;
 /** Layers added on top of a template, keyed by slide. */
 export type Extras = Record<string, Layer[]>;
 
-export interface CustomPost {
+export interface CustomPost extends PostMeta {
   /** Show @pagename in a corner. */
   watermark?: boolean;
   bg: "photo" | "color" | "gradient";
@@ -525,7 +531,7 @@ export interface CustomPost {
   layers: Layer[];
 }
 
-export interface FollowPost {
+export interface FollowPost extends PostMeta {
   /** Text, photos and stickers added on top, per slide (see `Slide.own`). */
   extras?: Extras;
   /** Text blocks the user dragged or resized on the preview. */

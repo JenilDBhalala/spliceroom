@@ -22,6 +22,11 @@ npm run dev   # http://localhost:3000
 - `app/fonts/`: self-hosted font files (SIL Open Font License), so builds don't fetch from Google
 - `app/icon.svg`, `app/opengraph-image.tsx`, `app/robots.ts`, `app/sitemap.ts`, `app/manifest.ts`: tab icon, share image and SEO files
 - `lib/store.ts`: zustand store; work and page settings persist to IndexedDB
+- `lib/backup.ts`: the backup file (work, page details and My posts in one .json), under My page
+- `lib/caption.ts`, `components/panels/CaptionSection.tsx`: the Instagram caption kept with each post and copied when saving
+- `components/SafeZones.tsx`, `lib/viewPrefs.ts`: the safe-zone overlay (where Instagram covers a story or reel, what the grid crops); on screen only
+- `lib/bulk.ts`, `components/BulkDialog.tsx`: "Make many posts" from a pasted list (quote, meme, subtitle meme, tweet, headline)
+- `lib/split.ts`, `components/Splitter.tsx`, `lib/splitTools.ts`: the panorama splitter and grid maker, at `/instagram-panorama-splitter` and `/instagram-grid-maker`
 - `lib/export.ts`: PNG/JPG files, share sheet, copy to clipboard and zip download (jszip)
 - `lib/og.tsx`: the share image design, used by the home, tool and guide pages
 - Themes: light (default) and dark are color tokens in `app/globals.css` (`html[data-theme="dark"]` swaps them); `lib/theme.ts` saves the choice (light, dark or auto) and `lib/themeScript.ts` applies it before first paint

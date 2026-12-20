@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
+import { captionOf, copyCaption } from "@/lib/caption";
 import { saveCurrent } from "@/lib/drafts";
 import { canShareFiles, downloadFiles, postFiles } from "@/lib/export";
 import { renderStateOf, useEditor, useSlides } from "@/lib/store";
@@ -17,7 +18,12 @@ function prepare(): Promise<Ready> {
 
 async function asFile({ files, base, info }: Ready) {
   await downloadFiles(files, base);
-  useEditor.getState().showToast(files.length > 1 ? `Saved ${files.length} slides as a .zip. Check your downloads.` : "Saved! Check your downloads.");
+  const { showToast } = useEditor.getState();
+  const saved = files.length > 1 ? `Saved ${files.length} slides as a .zip.` : "Saved! Check your downloads.";
+  // The caption isn't copied without asking here: a computer's clipboard may hold something the person still needs.
+  if (captionOf(useEditor.getState()).trim()) {
+    showToast(saved, { label: "Copy caption", run: async () => showToast((await copyCaption()) ? "Caption copied. Paste it in Instagram." : "Couldn't copy the caption.") });
+  } else showToast(files.length > 1 ? `${saved} Check your downloads.` : saved);
   track("download", { ...info, via: "file" });
 }
 
@@ -74,7 +80,18 @@ export function useSave(): { busy: boolean; save: () => void; menu: ReactNode } 
   return {
     busy,
     save,
-    menu: <SaveChooser open={!!pending} onShare={() => choose(viaShare)} onFile={() => choose(asFile)} onClose={() => setPending(null)} />,
+    menu: (
+      <SaveChooser
+        open={!!pending}
+        onShare={() => {
+          // Copied now, while the tap still counts: the share sheet only takes the image, so the caption waits on the clipboard.
+          void copyCaption();
+          choose(viaShare);
+        }}
+        onFile={() => choose(asFile)}
+        onClose={() => setPending(null)}
+      />
+    ),
   };
 }
 
@@ -83,6 +100,7 @@ function SaveChooser({ open, onShare, onFile, onClose }: { open: boolean; onShar
   const ref = useRef<HTMLDialogElement>(null);
   const many = useSlides().slides.length > 1;
   const format = useEditor((s) => (s.brand.exportFormat ?? "png").toUpperCase());
+  const hasCaption = useEditor((s) => !!captionOf(s).trim());
 
   useEffect(() => {
     const d = ref.current!;
@@ -105,7 +123,9 @@ function SaveChooser({ open, onShare, onFile, onClose }: { open: boolean; onShar
         </h2>
         <button type="button" autoFocus className={`${option} border-accent bg-accent text-on-accent`} onClick={onShare}>
           <span className="text-[15px] font-bold">Save to Photos or share</span>
-          <span className="text-[12.5px] opacity-80">{many ? "Every slide at once. " : ""}Or send it to Instagram, WhatsApp and more.</span>
+          <span className="text-[12.5px] opacity-80">
+            {many ? "Every slide at once. " : ""}Or send it to Instagram, WhatsApp and more.{hasCaption ? " Your caption is copied too, ready to paste." : ""}
+          </span>
         </button>
         <button type="button" className={`${option} border-line bg-raise`} onClick={onFile}>
           <span className="text-[15px] font-bold">Download file</span>

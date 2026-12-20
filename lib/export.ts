@@ -78,6 +78,31 @@ export async function postFiles(state: RenderState, fmt: FormatId) {
   return { files, base };
 }
 
+/**
+ * One image per post, for "Make many posts": each of `posts` drawn in the template's place (its first slide),
+ * named by `name`. One at a time, so only one full-size canvas is in memory.
+ */
+export async function postsAsFiles<K extends FormatId>(
+  state: RenderState,
+  fmt: K,
+  posts: unknown[],
+  name: (post: never, i: number, ext: string) => string,
+  onProgress?: (done: number) => void,
+) {
+  const scale = state.brand.exportScale ?? 2;
+  // JPG unless PNG was picked: a PNG at 2× is over 10 MB, and thirty of them would fill a phone's memory.
+  const type = state.brand.exportFormat ?? "jpg";
+  const files: File[] = [];
+  for (let i = 0; i < posts.length; i++) {
+    const st = { ...state, posts: { ...state.posts, [fmt]: posts[i] } } as RenderState;
+    const slide = slidesFor(fmt, st.posts)[0];
+    await whenDrawable(st, fmt, [slide]);
+    files.push(new File([await slideBlob(st, slide, scale, type)], name(posts[i] as never, i, type), { type: MIME[type] }));
+    onProgress?.(i + 1);
+  }
+  return files;
+}
+
 /** One slide downloads as an image; a carousel as a zip of its slides, numbered in order. */
 export async function downloadFiles(files: File[], base: string) {
   if (files.length === 1) return saveBlob(files[0].name, files[0]);
