@@ -31,19 +31,15 @@ function apply() {
 const listeners = new Set<() => void>();
 
 /**
- * How long the theme circle takes to cover the screen. The circle's area grows with the square of its size,
- * so a quick reveal looks like a flash; this is slow enough to see it spread, short enough not to hold up a click.
- */
-const REVEAL_MS = 800;
-/** Starts slow, so the circle is seen leaving the button, then sweeps across and settles. */
-const REVEAL_EASING = "cubic-bezier(.65, 0, .35, 1)";
-
-/**
  * Saves and applies a theme. Given `from` (the point tapped, in viewport pixels), the new theme spreads out
  * in a circle from there; browsers without view transitions, and people who ask for less motion, get an instant switch.
  */
 export function setThemePref(p: ThemePref, from?: { x: number; y: number }) {
-  const change = () => {
+  const root = document.documentElement;
+  const change = (animated = false) => {
+    // Buttons' own color fades would show old colors at the circle's edge: the circle is the only animation.
+    // Set here, after the old screen is captured, so it doesn't delay the capture.
+    if (animated) root.classList.add("theme-switching");
     try {
       localStorage.setItem(KEY, p);
     } catch {}
@@ -54,21 +50,17 @@ export function setThemePref(p: ThemePref, from?: { x: number; y: number }) {
   const same = resolve(p) === document.documentElement.dataset.theme;
   if (!from || same || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
   const { x, y } = from;
-  // Big enough to reach the farthest corner.
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  // Buttons' own color fades would show old colors at the circle's edge: the circle is the only animation.
-  const root = document.documentElement;
-  root.classList.add("theme-switching");
-  const t = document.startViewTransition(change);
-  t.finished.finally(() => root.classList.remove("theme-switching"));
-  t.ready
-    .then(() =>
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: REVEAL_MS, easing: REVEAL_EASING, pseudoElement: "::view-transition-new(root)" },
-      ),
-    )
-    .catch(() => {});
+  // Where the circle starts, and a radius big enough to reach the farthest corner. The circle itself is a CSS
+  // animation (globals.css), so it's in place from the first frame: started from script once the transition
+  // was ready, the new theme showed whole for a frame or more first, a white flash on a busy page.
+  root.style.setProperty("--reveal-x", `${x}px`);
+  root.style.setProperty("--reveal-y", `${y}px`);
+  root.style.setProperty("--reveal-r", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+  const t = document.startViewTransition(() => change(true));
+  t.finished.finally(() => {
+    root.classList.remove("theme-switching");
+    for (const v of ["--reveal-x", "--reveal-y", "--reveal-r"]) root.style.removeProperty(v);
+  });
 }
 
 if (typeof window !== "undefined") {
