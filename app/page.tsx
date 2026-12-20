@@ -81,12 +81,6 @@ const h2 = "m-0 text-[26px] leading-tight font-semibold tracking-[-0.02em] md:te
 export default function Home() {
   return (
     <div className="site min-h-dvh bg-bg">
-      {/* Links from before the editor moved to /create (/?t=… or /?size=…) go on to it, keeping the query. */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `(function(){var q=new URLSearchParams(location.search);if(q.has("t")||q.has("size"))location.replace("/create"+location.search+location.hash)})()`,
-        }}
-      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <SiteHeader />
 

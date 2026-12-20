@@ -5,6 +5,7 @@ import ConsentBanner from "@/components/ConsentBanner";
 import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent";
 import { GA_ID, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/themeScript";
+import { LEGACY_LINK_SCRIPT } from "@/lib/legacyLinks";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -50,6 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* The saved theme, applied before first paint so the page never flashes the other one. */}
         <Script id="theme" strategy="beforeInteractive">
           {THEME_SCRIPT}
+        </Script>
+        {/* Old /?t= links on to the editor (see lib/legacyLinks.ts). */}
+        <Script id="legacy-links" strategy="beforeInteractive">
+          {LEGACY_LINK_SCRIPT}
         </Script>
         {children}
         {GA_ID && <ConsentBanner />}
