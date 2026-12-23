@@ -176,6 +176,17 @@
   }
 }
 
+/* Seasonal logo (components/LogoMark.tsx): the season's mark shows when <html data-season> names it. */
+.logo-xmas {
+  display: none;
+}
+html[data-season="xmas"] .logo-xmas {
+  display: inline;
+}
+html[data-season="xmas"] .logo-normal {
+  display: none;
+}
+
 /* Theme switch: the new theme grows in a circle over the old one (lib/theme.ts), instead of the default cross-fade. */
 ::view-transition-old(root) {
   animation: none;
