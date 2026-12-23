@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="15" fill="#121311"/>
-  <!-- December tab icon: the spliced green dot wearing a Santa hat (see lib/season.ts). -->
+  <!-- December tab icon: the everyday icon (app/icon.svg), unchanged, with a Santa hat on top (see lib/season.ts). -->
   <clipPath id="a"><path d="M0 0H64L0 64Z"/></clipPath>
   <clipPath id="b"><path d="M64 0V64H0Z"/></clipPath>
-  <g transform="translate(-3 3)"><circle cx="32" cy="32" r="19" fill="#7dc7a0" clip-path="url(#a)"/></g>
-  <g transform="translate(3 9)"><circle cx="32" cy="32" r="19" fill="#7dc7a0" clip-path="url(#b)"/></g>
-  <path d="M15 17C17 6 30 1 42 4C48 6 52 10 53 16C49 12 45 12 41 15Z" fill="#e5484d"/>
-  <g fill="#fff" stroke="#000" stroke-opacity=".12" stroke-width=".8">
-    <circle cx="53" cy="17" r="4"/>
-    <rect x="13" y="14" width="30" height="7" rx="3.5" transform="rotate(-12 28 17.5)"/>
-  </g>
+  <g transform="translate(-3 -3)"><circle cx="32" cy="32" r="19" fill="#7dc7a0" clip-path="url(#a)"/></g>
+  <g transform="translate(3 3)"><circle cx="32" cy="32" r="19" fill="#7dc7a0" clip-path="url(#b)"/></g>
+  <path d="M17 10C19 4 25 0 31 0C37 0 41 2.5 43 6L41 10Z" fill="#e5484d"/>
+  <circle cx="44" cy="6.5" r="3" fill="#fff"/>
+  <rect x="15" y="8.5" width="28" height="5.5" rx="2.75" fill="#fff"/>
 </svg>
